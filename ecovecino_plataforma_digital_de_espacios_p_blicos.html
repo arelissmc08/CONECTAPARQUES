@@ -1,0 +1,3743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoVecino — Plataforma Digital de Espacios Públicos</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       SISTEMA DE DISEÑO & TOKENS (REGLA ESTRICTA 60% BLANCO / 20% VERDE / 10% NEGRO)
+       ========================================================================= */
+    :root {
+      /* 60% Blanco y Superficies Limpias */
+      --bg-primary: #FFFFFF;
+      --bg-surface: #F8FAFC;
+      --bg-muted: #F1F5F9;
+
+      /* 20% Verde Bosque e Identidad Ecológica */
+      --green-forest: #15803D;
+      --green-forest-hover: #166534;
+      --green-active: #22C55E;
+      --green-soft: #ECFDF5;
+      --green-border: #BBF7D0;
+
+      /* 10% Negro y Alto Contraste */
+      --ink-black: #0F172A;
+      --ink-dark: #111827;
+      --ink-body: #334155;
+      --ink-muted: #64748B;
+
+      /* 10% Semántico (Prevención de errores y estados) */
+      --amber-bg: #FFFBEB;
+      --amber-text: #92400E;
+      --amber-border: #FDE68A;
+      --red-bg: #FEF2F2;
+      --red-text: #991B1B;
+      --red-border: #FECACA;
+
+      /* Bordes, Radios y Sombras */
+      --border-light: #E2E8F0;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--ink-black);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* =========================================================================
+       BARRA SUPERIOR DE AUTORIDAD Y ESTADO DEL SISTEMA (PRINCIPIO UX #3 Y #6)
+       ========================================================================= */
+    .authority-bar {
+      background-color: var(--ink-black);
+      color: #FFFFFF;
+      font-size: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid #1E293B;
+    }
+
+    .authority-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .authority-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--green-forest);
+      color: #FFFFFF;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+    }
+
+    .authority-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .system-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #DCFCE7;
+      font-weight: 500;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--green-active);
+      position: relative;
+    }
+
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid var(--green-active);
+      animation: pulseAnim 2s infinite;
+    }
+
+    @keyframes pulseAnim {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+
+    .help-link-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #FFFFFF;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+
+    .help-link-btn:hover {
+      background: rgba(255,255,255,0.12);
+      border-color: #FFFFFF;
+    }
+
+    /* =========================================================================
+       HEADER PRINCIPAL Y NAVEGACIÓN DE ETAPAS
+       ========================================================================= */
+    .main-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink-black);
+      background: none;
+      border: none;
+      text-align: left;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background-color: var(--green-forest);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-title span {
+      color: var(--green-forest);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .journey-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-surface);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .journey-pill {
+      border: none;
+      background: transparent;
+      color: var(--ink-body);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+
+    .journey-pill:hover {
+      background-color: #FFFFFF;
+      color: var(--ink-black);
+    }
+
+    .journey-pill.active {
+      background-color: var(--ink-black);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .journey-pill .step-num {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background-color: var(--green-forest);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-outline-dark {
+      background: #FFFFFF;
+      border: 2px solid var(--ink-black);
+      color: var(--ink-black);
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-outline-dark:hover {
+      background: var(--ink-black);
+      color: #FFFFFF;
+    }
+
+    /* =========================================================================
+       HERO + EXPLORADOR + ASISTENTE DE IA (PRIMERA PARTE)
+       ========================================================================= */
+    .hero-section {
+      padding: 32px 0 24px;
+      background-color: var(--bg-primary);
+    }
+
+    .journey-cards-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .journey-stage-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .journey-stage-card.active-stage {
+      background: var(--green-soft);
+      border-color: var(--green-forest);
+    }
+
+    .journey-stage-card:hover {
+      border-color: var(--ink-black);
+      transform: translateY(-1px);
+    }
+
+    .stage-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--green-forest);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .journey-stage-card:not(.active-stage) .stage-badge {
+      background: var(--ink-black);
+    }
+
+    .stage-info h3 {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--green-forest);
+    }
+
+    .journey-stage-card:not(.active-stage) .stage-info h3 {
+      color: var(--ink-muted);
+    }
+
+    .stage-info p {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-black);
+    }
+
+    /* Panel Central de Búsqueda + Asistente IA */
+    .explorer-box {
+      background: #FFFFFF;
+      border: 2px solid var(--ink-black);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-header {
+      max-width: 780px;
+      margin-bottom: 22px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--green-soft);
+      color: var(--green-forest);
+      border: 1px solid var(--green-border);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: clamp(24px, 3.4vw, 36px);
+      font-weight: 900;
+      color: var(--ink-black);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .hero-desc {
+      font-size: 15px;
+      color: var(--ink-body);
+      margin-top: 8px;
+    }
+
+    /* Barra de búsqueda y filtro rápido */
+    .search-controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap svg.search-icon {
+      position: absolute;
+      left: 15px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 14px 40px 14px 44px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-light);
+      background-color: var(--bg-surface);
+      font-size: 14px;
+      color: var(--ink-black);
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .search-input:focus {
+      background-color: #FFFFFF;
+      border-color: var(--green-forest);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 12px;
+      background: var(--bg-muted);
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      color: var(--ink-black);
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-btn.visible {
+      display: inline-flex;
+    }
+
+    .open-now-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-light);
+      background-color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-black);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .open-now-toggle.active {
+      background-color: var(--green-soft);
+      border-color: var(--green-forest);
+      color: var(--green-forest);
+    }
+
+    .open-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--green-active);
+    }
+
+    /* Chips de Categorías */
+    .category-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .cat-btn {
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-surface);
+      color: var(--ink-black);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .cat-btn:hover {
+      border-color: var(--ink-black);
+    }
+
+    .cat-btn.active {
+      background-color: var(--ink-black);
+      color: #FFFFFF;
+      border-color: var(--ink-black);
+    }
+
+    /* =========================================================================
+       ASISTENTE VECINAL DE IA
+       ========================================================================= */
+    .ai-assistant-panel {
+      background-color: var(--green-soft);
+      border: 1.5px solid var(--green-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .ai-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .ai-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ai-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--green-forest);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ai-title-group h2 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-black);
+    }
+
+    .ai-title-group p {
+      font-size: 12px;
+      color: var(--ink-body);
+    }
+
+    .ai-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ai-chip {
+      background-color: #FFFFFF;
+      border: 1px solid #86EFAC;
+      color: var(--green-forest);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .ai-chip:hover {
+      background-color: var(--green-forest);
+      color: #FFFFFF;
+      border-color: var(--green-forest);
+    }
+
+    .ai-input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .ai-input {
+      flex: 1;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #86EFAC;
+      background-color: #FFFFFF;
+      font-size: 14px;
+      color: var(--ink-black);
+      outline: none;
+    }
+
+    .ai-input:focus {
+      border-color: var(--green-forest);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
+    }
+
+    .btn-primary-green {
+      background-color: var(--green-forest);
+      color: #FFFFFF;
+      border: none;
+      padding: 13px 20px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-primary-green:hover {
+      background-color: var(--green-forest-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Respuesta del Asistente IA */
+    .ai-result-box {
+      display: none;
+      margin-top: 16px;
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--green-forest);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    .ai-result-box.visible {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ai-result-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .ai-explanation {
+      font-size: 13px;
+      color: var(--ink-black);
+      line-height: 1.5;
+    }
+
+    .ai-reset-btn {
+      background: var(--bg-muted);
+      border: none;
+      color: var(--ink-black);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .ai-rec-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .ai-rec-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ai-rec-card strong {
+      font-size: 13px;
+      color: var(--ink-black);
+      display: block;
+    }
+
+    .ai-rec-reason {
+      font-size: 11px;
+      color: var(--green-forest);
+      font-weight: 600;
+    }
+
+    .ai-rec-action {
+      align-self: flex-start;
+      background: var(--ink-black);
+      color: #FFFFFF;
+      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    /* =========================================================================
+       CATÁLOGO DE ESPACIOS (TARJETAS CON IMÁGENES Y ESTADO EN VIVO)
+       ========================================================================= */
+    .catalog-section {
+      padding: 20px 0 64px;
+    }
+
+    .catalog-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .results-summary {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-black);
+    }
+
+    .results-summary span {
+      color: var(--green-forest);
+      font-weight: 900;
+    }
+
+    .legend-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-body);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .dot-green { background-color: var(--green-active); }
+    .dot-amber { background-color: #F59E0B; }
+    .dot-red { background-color: #EF4444; }
+
+    .spaces-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 22px;
+    }
+
+    .space-card {
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.25s ease;
+    }
+
+    .space-card:hover {
+      border-color: var(--ink-black);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-3px);
+    }
+
+    .card-media {
+      position: relative;
+      height: 196px;
+      background-color: var(--bg-muted);
+      overflow: hidden;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s ease;
+    }
+
+    .space-card:hover .card-media img {
+      transform: scale(1.05);
+    }
+
+    .card-cat-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background-color: rgba(15, 23, 42, 0.9);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .card-status-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid transparent;
+    }
+
+    .status-open {
+      background-color: var(--green-soft);
+      color: var(--green-forest);
+      border-color: var(--green-border);
+    }
+
+    .status-high {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .status-maint {
+      background-color: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+
+    .verified-strip {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, rgba(15,23,42,0.85), transparent);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 16px 12px 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .card-body {
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-district {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--green-forest);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink-black);
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+
+    .card-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+
+    .card-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Medidor de aforo en tarjeta */
+    .occupancy-box {
+      margin-top: auto;
+      padding-top: 14px;
+    }
+
+    .occupancy-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--ink-body);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background-color: var(--bg-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background-color: var(--green-forest);
+      transition: width 0.4s ease;
+    }
+
+    .progress-fill.amber { background-color: #F59E0B; }
+    .progress-fill.red { background-color: #EF4444; }
+
+    .card-footer {
+      padding: 0 18px 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-card-secondary {
+      background: #FFFFFF;
+      border: 1.5px solid var(--ink-black);
+      color: var(--ink-black);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .btn-card-secondary:hover {
+      background: var(--bg-surface);
+    }
+
+    .btn-card-primary {
+      background: var(--green-forest);
+      border: 1.5px solid var(--green-forest);
+      color: #FFFFFF;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .btn-card-primary:hover {
+      background: var(--green-forest-hover);
+    }
+
+    /* =========================================================================
+       MODALES (FICHA ANTES/DURANTE/DESPUÉS + GUÍA DE AYUDA)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background-color: #FFFFFF;
+      border: 2px solid var(--ink-black);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 880px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: modalPop 0.22s ease-out;
+    }
+
+    .modal-dialog.modal-sm {
+      max-width: 580px;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.97) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-hero {
+      position: relative;
+      height: 230px;
+      background-color: var(--ink-black);
+    }
+
+    .modal-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.88;
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      border: 2px solid var(--ink-black);
+      color: var(--ink-black);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .modal-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.94) 10%, rgba(15, 23, 42, 0.25) 70%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 22px 26px;
+      color: #FFFFFF;
+    }
+
+    .modal-hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .modal-hero-title {
+      font-size: clamp(20px, 2.8vw, 28px);
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .modal-hero-sub {
+      font-size: 12px;
+      color: #CBD5E1;
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    /* Pestañas Antes / Durante / Después dentro del modal */
+    .modal-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background-color: var(--bg-surface);
+      border-bottom: 1.5px solid var(--border-light);
+    }
+
+    .modal-tab-btn {
+      padding: 15px 12px;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .modal-tab-btn:hover {
+      color: var(--ink-black);
+      background-color: #FFFFFF;
+    }
+
+    .modal-tab-btn.active {
+      color: var(--green-forest);
+      background-color: #FFFFFF;
+      border-bottom-color: var(--green-forest);
+    }
+
+    .modal-tab-content {
+      padding: 24px 26px;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .info-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .info-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .info-card h4 {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-card.green-accent h4 { color: var(--green-forest); }
+    .info-card.warn-accent { background-color: var(--red-bg); border-color: var(--red-border); }
+    .info-card.warn-accent h4 { color: var(--red-text); }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-black);
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    /* Formulario rápido de reserva/planificación */
+    .plan-form-box {
+      background-color: var(--green-soft);
+      border: 1.5px solid var(--green-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .plan-form-box h4 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-black);
+      margin-bottom: 12px;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--ink-black);
+      margin-bottom: 4px;
+    }
+
+    .field-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #CBD5E1;
+      background-color: #FFFFFF;
+      font-size: 13px;
+      color: var(--ink-black);
+    }
+
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .alert-amber {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+
+    .alert-red {
+      background-color: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid var(--red-border);
+    }
+
+    .alert-green {
+      background-color: var(--green-soft);
+      color: var(--green-forest);
+      border: 1px solid var(--green-border);
+    }
+
+    /* Servicios en vivo (Durante) */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .service-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .service-tile .srv-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-black);
+      margin-top: 6px;
+    }
+
+    .service-tile .srv-state {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green-forest);
+      margin-top: 2px;
+    }
+
+    .map-schematic {
+      background: var(--bg-surface);
+      border: 1.5px dashed #94A3B8;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Estrellas y reporte (Después) */
+    .star-row {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+
+    .star-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      font-size: 18px;
+      color: #CBD5E1;
+      transition: all 0.15s;
+    }
+
+    .star-btn.selected {
+      background: var(--amber-bg);
+      border-color: #F59E0B;
+      color: #F59E0B;
+    }
+
+    .reviews-list {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .review-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    /* =========================================================================
+       FOOTER & TOAST NOTIFICATION
+       ========================================================================= */
+    .site-footer {
+      background-color: var(--ink-black);
+      color: #FFFFFF;
+      margin-top: auto;
+      padding: 36px 0 24px;
+      border-top: 1px solid #1E293B;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #1E293B;
+    }
+
+    .footer-desc {
+      font-size: 13px;
+      color: #94A3B8;
+      margin-top: 10px;
+      max-width: 400px;
+    }
+
+    .footer-col h5 {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--green-active);
+      margin-bottom: 10px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: #CBD5E1;
+    }
+
+    .footer-col button {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: inherit;
+      text-align: left;
+    }
+
+    .footer-col button:hover {
+      color: #FFFFFF;
+      text-decoration: underline;
+    }
+
+    .footer-bottom {
+      padding-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #94A3B8;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 90;
+      background-color: var(--ink-black);
+      color: #FFFFFF;
+      border: 1.5px solid var(--green-active);
+      padding: 13px 18px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 380px;
+      transform: translateY(130%);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* =========================================================================
+       NUEVA VISTA DE RESERVAS POR SECCIONES Y DICTADO POR VOZ
+       ========================================================================= */
+    .main-view {
+      display: none;
+    }
+
+    .main-view.active {
+      display: block;
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    .nav-switcher {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-surface);
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-light);
+    }
+
+    .nav-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-body);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .nav-tab-btn:hover {
+      background-color: #FFFFFF;
+      color: var(--ink-black);
+    }
+
+    .nav-tab-btn.active {
+      background-color: var(--ink-black);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-tab-btn .nav-badge {
+      background-color: var(--green-forest);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .reservation-section-wrap {
+      padding: 32px 0 64px;
+    }
+
+    .reservation-shell {
+      background-color: #FFFFFF;
+      border: 2px solid var(--ink-black);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Asistente de Dictado por Voz */
+    .voice-panel {
+      background-color: var(--green-soft);
+      border: 1.5px solid var(--green-forest);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 26px;
+    }
+
+    .voice-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .voice-title-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mic-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--green-forest);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .mic-circle.recording {
+      background-color: #DC2626;
+      animation: micPulse 1.3s infinite;
+    }
+
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .voice-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-voice-record {
+      background-color: var(--ink-black);
+      color: #FFFFFF;
+      border: none;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-voice-record:hover {
+      background-color: #1E293B;
+    }
+
+    .btn-voice-record.recording {
+      background-color: #DC2626;
+    }
+
+    .btn-voice-demo {
+      background-color: #FFFFFF;
+      color: var(--green-forest);
+      border: 1.5px solid var(--green-forest);
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+
+    .btn-voice-demo:hover {
+      background-color: var(--green-forest);
+      color: #FFFFFF;
+    }
+
+    .voice-transcript-box {
+      background-color: #FFFFFF;
+      border: 1px dashed var(--green-forest);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--ink-body);
+    }
+
+    /* Stepper / Tracker de 3 Pasos */
+    .res-stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .res-step-pill {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .res-step-pill.active {
+      background-color: var(--green-soft);
+      border-color: var(--green-forest);
+    }
+
+    .res-step-pill.completed {
+      background-color: #FFFFFF;
+      border-color: var(--ink-black);
+    }
+
+    .res-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: var(--ink-muted);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .res-step-pill.active .res-step-num {
+      background-color: var(--green-forest);
+    }
+
+    .res-step-pill.completed .res-step-num {
+      background-color: var(--ink-black);
+    }
+
+    /* Secciones del Formulario de Reserva */
+    .res-step-section {
+      display: none;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .res-step-section.active {
+      display: block;
+      animation: fadeSlide 0.22s ease-out;
+    }
+
+    .res-section-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink-black);
+      margin-bottom: 4px;
+    }
+
+    .res-section-sub {
+      font-size: 13px;
+      color: var(--ink-body);
+      margin-bottom: 18px;
+    }
+
+    .res-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .res-field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .res-field.full-span {
+      grid-column: 1 / -1;
+    }
+
+    .res-field label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-black);
+      margin-bottom: 5px;
+    }
+
+    .res-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid #CBD5E1;
+      background-color: #FFFFFF;
+      font-size: 14px;
+      color: var(--ink-black);
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .res-input:focus {
+      border-color: var(--green-forest);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+    }
+
+    .res-input.voice-filled {
+      border-color: var(--green-forest);
+      background-color: var(--green-soft);
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .res-nav-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    /* Resumen previo y Comprobante Oficial */
+    .summary-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .summary-card-box {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .summary-card-box h4 {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--green-forest);
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border-light);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-row span:first-child {
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .summary-row strong {
+      color: var(--ink-black);
+      text-align: right;
+    }
+
+    .confirmation-receipt {
+      display: none;
+      background-color: #FFFFFF;
+      border: 2px solid var(--green-forest);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .confirmation-receipt.visible {
+      display: block;
+      animation: fadeSlide 0.28s ease-out;
+    }
+
+    .receipt-banner {
+      background-color: var(--green-soft);
+      border: 1.5px solid var(--green-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    /* =========================================================================
+       RESPONSIVE DESIGN (MÓVIL Y TABLET)
+       ========================================================================= */
+    @media (max-width: 900px) {
+      .nav-switcher { width: 100%; justify-content: center; }
+      .header-inner { height: auto; padding: 12px 0; flex-wrap: wrap; }
+      .res-stepper { grid-template-columns: 1fr; }
+      .res-form-grid { grid-template-columns: 1fr; }
+      .summary-preview-grid { grid-template-columns: 1fr; }
+      .journey-cards-bar { grid-template-columns: 1fr; }
+      .info-grid-2 { grid-template-columns: 1fr; }
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-row-3 { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .explorer-box { padding: 18px; }
+      .search-controls { grid-template-columns: 1fr; }
+      .ai-input-row { flex-direction: column; }
+      .modal-tab-btn { font-size: 11px; padding: 12px 6px; }
+      .modal-tab-content { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       1. BARRA SUPERIOR DE AUTORIDAD Y ESTADO DEL SISTEMA
+       ======================================================================= -->
+  <div class="authority-bar">
+    <div class="container authority-inner">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="authority-badge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          Red Vecinal & Gestión de Espacios Públicos Verificados
+        </span>
+        <span style="color:#CBD5E1;">Lima Metropolitana · Parques, Ciclovías y Áreas Verdes</span>
+      </div>
+      <div class="authority-right">
+        <span class="system-status">
+          <span class="pulse-dot"></span>
+          Sistema Operativo • Datos sincronizados
+        </span>
+        <button class="help-link-btn" onclick="openHelpModal()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Guía Vecinal y Ayuda Rápida
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       2. HEADER PRINCIPAL CON JERARQUÍA Y NAVEGACIÓN DE 3 ETAPAS
+       ======================================================================= -->
+  <header class="main-header">
+    <div class="container header-inner">
+      <button class="brand" onclick="switchMainView('explorar'); resetAllFilters()" title="Volver al inicio del explorador">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">Eco<span>Vecino</span></div>
+          <div class="brand-sub">Plataforma de Espacios Públicos</div>
+        </div>
+      </button>
+
+      <nav class="nav-switcher" aria-label="Menú principal de navegación">
+        <button id="menu-btn-explorar" class="nav-tab-btn active" onclick="switchMainView('explorar')">
+          <span class="nav-badge">1</span>
+          Explorar y Asistente IA
+        </button>
+        <button id="menu-btn-reservar" class="nav-tab-btn" onclick="switchMainView('reservar')">
+          <span class="nav-badge">2</span>
+          Reservar Espacio (Voz o Formulario)
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn-outline-dark" onclick="openHelpModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Ayuda
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       3. VISTA 1: EXPLORADOR + ASISTENTE DE IA
+       ======================================================================= -->
+  <main>
+    <div id="view-explorar" class="main-view active">
+    <section class="hero-section" id="explorer-anchor">
+      <div class="container">
+
+        <!-- Tarjetas de las 3 etapas del viaje del vecino -->
+        <div class="journey-cards-bar">
+          <button class="journey-stage-card active-stage" onclick="scrollToExplorer()">
+            <div class="stage-badge">1</div>
+            <div class="stage-info">
+              <h3>Antes de tu visita</h3>
+              <p>Busca espacios, consulta requisitos y usa la IA</p>
+            </div>
+          </button>
+          <button class="journey-stage-card" onclick="openSpaceModal('pz-huiracocha', 'durante')">
+            <div class="stage-badge">2</div>
+            <div class="stage-info">
+              <h3>Durante tu visita</h3>
+              <p>Aforo en tiempo real, servicios y mapa interno</p>
+            </div>
+          </button>
+          <button class="journey-stage-card" onclick="openSpaceModal('pz-huiracocha', 'despues')">
+            <div class="stage-badge">3</div>
+            <div class="stage-info">
+              <h3>Después de tu visita</h3>
+              <p>Califica el espacio y reporta mantenimiento</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Caja Principal de Búsqueda, Filtros y Asistente Vecinal IA -->
+        <div class="explorer-box">
+          <div class="hero-header">
+            <span class="hero-eyebrow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              Explorador Ciudadano en Tiempo Real
+            </span>
+            <h1 class="hero-title">Explora, planifica y disfruta los espacios verdes y deportivos de tu comunidad</h1>
+            <p class="hero-desc">
+              Verifica el aforo en vivo, conoce las normas de ingreso y recibe recomendaciones personalizadas antes de salir de casa.
+            </p>
+          </div>
+
+          <!-- Barra de búsqueda instantánea + Filtro Abierto Ahora -->
+          <div class="search-controls">
+            <div class="search-input-wrap">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input
+                type="text"
+                id="search-input"
+                class="search-input"
+                placeholder="Buscar por nombre, distrito o actividad (ej. Huiracocha, Miraflores, ciclovía, fútbol)..."
+                oninput="handleSearchInput()"
+              />
+              <button id="clear-search-btn" class="clear-btn" onclick="clearSearchInput()" title="Limpiar búsqueda">✕</button>
+            </div>
+
+            <button id="open-now-btn" class="open-now-toggle" onclick="toggleOpenNowFilter()">
+              <span class="open-dot"></span>
+              Abierto ahora
+            </button>
+          </div>
+
+          <!-- Filtros por Categoría -->
+          <div class="category-filters" role="group" aria-label="Filtrar por categoría">
+            <button class="cat-btn active" data-category="Todos" onclick="selectCategory('Todos')">Todos (8)</button>
+            <button class="cat-btn" data-category="Parques Zonales" onclick="selectCategory('Parques Zonales')">Parques Zonales</button>
+            <button class="cat-btn" data-category="Espacios Deportivos" onclick="selectCategory('Espacios Deportivos')">Espacios Deportivos</button>
+            <button class="cat-btn" data-category="Rutas de Ciclovía" onclick="selectCategory('Rutas de Ciclovía')">Rutas de Ciclovía</button>
+            <button class="cat-btn" data-category="Áreas Verdes Comunitarias" onclick="selectCategory('Áreas Verdes Comunitarias')">Áreas Verdes Comunitarias</button>
+          </div>
+
+          <!-- ASISTENTE VECINAL IA -->
+          <div class="ai-assistant-panel">
+            <div class="ai-top-row">
+              <div class="ai-title-group">
+                <div class="ai-icon-box">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                </div>
+                <div>
+                  <h2>Asistente Vecinal IA</h2>
+                  <p>Escribe tu plan o palabras clave y analizaremos el mejor lugar según disponibilidad y reglas.</p>
+                </div>
+              </div>
+
+              <div class="ai-chips">
+                <button class="ai-chip" onclick="useAiChip('correr con mi perro en la mañana')">+ correr con mi perro en la mañana</button>
+                <button class="ai-chip" onclick="useAiChip('ruta segura en bici con niños')">+ ruta segura en bici con niños</button>
+                <button class="ai-chip" onclick="useAiChip('cancha de fútbol con amigos')">+ cancha de fútbol con amigos</button>
+                <button class="ai-chip" onclick="useAiChip('leer tranquilo bajo árboles')">+ leer tranquilo bajo árboles</button>
+              </div>
+            </div>
+
+            <div class="ai-input-row">
+              <input
+                type="text"
+                id="ai-query-input"
+                class="ai-input"
+                placeholder="Ej. Busco un parque con sombra para hacer yoga o leer tranquilo el domingo..."
+                onkeydown="if(event.key==='Enter') runAiRecommender()"
+              />
+              <button class="btn-primary-green" id="ai-submit-btn" onclick="runAiRecommender()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                Analizar y Recomendar
+              </button>
+            </div>
+
+            <!-- Contenedor de Resultados de la IA -->
+            <div id="ai-result-box" class="ai-result-box">
+              <div class="ai-result-header">
+                <p id="ai-explanation-text" class="ai-explanation"></p>
+                <button class="ai-reset-btn" onclick="clearAiRecommendation()">Mostrar todos</button>
+              </div>
+              <div id="ai-rec-list" class="ai-rec-list"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         4. CATÁLOGO DE ESPACIOS PÚBLICOS (8 ESPACIOS VERIFICADOS)
+         ======================================================================= -->
+    <section class="catalog-section">
+      <div class="container">
+        <div class="catalog-toolbar">
+          <div class="results-summary">
+            Mostrando <span id="catalog-count">8</span> espacios públicos verificados
+          </div>
+          <div class="legend-group">
+            <span class="legend-item"><span class="dot dot-green"></span> Abierto / Aforo Bajo</span>
+            <span class="legend-item"><span class="dot dot-amber"></span> Aforo Alto</span>
+            <span class="legend-item"><span class="dot dot-red"></span> Mantenimiento</span>
+          </div>
+        </div>
+
+        <div id="spaces-grid" class="spaces-grid">
+          <!-- Renderizado dinámico por JS -->
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <!-- =======================================================================
+         4. VISTA 2: RESERVA DE ESPACIOS POR SECCIONES Y DICTADO POR VOZ
+         ======================================================================= -->
+    <div id="view-reservar" class="main-view">
+      <section class="reservation-section-wrap">
+        <div class="container">
+          <div class="reservation-shell" id="reservation-form-card">
+            <div class="hero-header">
+              <span class="hero-eyebrow">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Sistema Oficial de Reservas Ciudadanas
+              </span>
+              <h1 class="hero-title">Reserva tu espacio público por secciones o mediante voz</h1>
+              <p class="hero-desc">
+                Completa los 3 pasos guiados o utiliza nuestro asistente de dictado por voz para autocompletar tus datos personales, lugar y fecha al instante.
+              </p>
+            </div>
+
+            <!-- ASISTENTE DE DICTADO POR VOZ -->
+            <div class="voice-panel">
+              <div class="voice-header">
+                <div class="voice-title-area">
+                  <div id="voice-mic-circle" class="mic-circle">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                  </div>
+                  <div>
+                    <h2 style="font-size:15px; font-weight:800; color:var(--ink-black);">Asistente de Dictado por Voz (Manos Libres)</h2>
+                    <p style="font-size:12px; color:var(--ink-body);">Di tu nombre, DNI, teléfono, espacio y fecha. Ejemplo: <em>"Soy Carlos Mendoza, DNI 45891234, teléfono 987654321, quiero reservar Parque El Olivar para mañana con 4 personas"</em>.</p>
+                  </div>
+                </div>
+
+                <div class="voice-actions">
+                  <button type="button" id="btn-start-voice" class="btn-voice-record" onclick="toggleVoiceDictation()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                    <span id="btn-voice-label">Dictar datos por voz</span>
+                  </button>
+                  <button type="button" class="btn-voice-demo" onclick="simulateVoiceDictation()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Simular dictado de ejemplo
+                  </button>
+                </div>
+              </div>
+
+              <div id="voice-transcript-box" class="voice-transcript-box">
+                <strong>Estado del micrófono:</strong> Listo para escuchar. Presiona <em>"Dictar datos por voz"</em> o prueba con <em>"Simular dictado de ejemplo"</em>.
+              </div>
+            </div>
+
+            <!-- TRACKER DE PROGRESO DE 3 SECCIONES -->
+            <div class="res-stepper" role="tablist" aria-label="Pasos de reserva">
+              <button type="button" id="res-pill-1" class="res-step-pill active" onclick="goToResStep(1)">
+                <span class="res-step-num">1</span>
+                <div>
+                  <div style="font-size:11px; font-weight:800; color:var(--green-forest); text-transform:uppercase;">Sección 1</div>
+                  <div style="font-size:13px; font-weight:800; color:var(--ink-black);">Lugar, Fecha y Turno</div>
+                </div>
+              </button>
+              <button type="button" id="res-pill-2" class="res-step-pill" onclick="goToResStep(2)">
+                <span class="res-step-num">2</span>
+                <div>
+                  <div style="font-size:11px; font-weight:800; color:var(--ink-muted); text-transform:uppercase;">Sección 2</div>
+                  <div style="font-size:13px; font-weight:800; color:var(--ink-black);">Datos del Vecino</div>
+                </div>
+              </button>
+              <button type="button" id="res-pill-3" class="res-step-pill" onclick="goToResStep(3)">
+                <span class="res-step-num">3</span>
+                <div>
+                  <div style="font-size:11px; font-weight:800; color:var(--ink-muted); text-transform:uppercase;">Sección 3</div>
+                  <div style="font-size:13px; font-weight:800; color:var(--ink-black);">Revisión y Confirmación</div>
+                </div>
+              </button>
+            </div>
+
+            <!-- SECCIÓN 1: SELECCIÓN DE ESPACIO, FECHA Y HORARIO -->
+            <div id="res-step-1" class="res-step-section active">
+              <h3 class="res-section-title">Paso 1 de 3: Selección del Espacio Público, Fecha y Horario</h3>
+              <p class="res-section-sub">Elige el espacio que deseas visitar y verifica que se encuentre operativo en la fecha seleccionada.</p>
+
+              <div id="res-step1-alert"></div>
+
+              <div class="res-form-grid">
+                <div class="res-field full-span">
+                  <label for="res-space-select">Espacio Público a Reservar *</label>
+                  <select id="res-space-select" class="res-input" onchange="onResSpaceChange()"></select>
+                  <span class="field-hint">Ejemplo: Selecciona "Parque Zonal Huiracocha — San Juan de Lurigancho (Abierto)".</span>
+                </div>
+
+                <div class="res-field">
+                  <label for="res-date-input">Fecha de la Visita *</label>
+                  <input type="date" id="res-date-input" class="res-input" onchange="onResSpaceChange()" />
+                  <span class="field-hint">Ejemplo: Selecciona hoy o una fecha futura en el calendario (DD/MM/AAAA).</span>
+                </div>
+
+                <div class="res-field">
+                  <label for="res-slot-select">Bloque Horario *</label>
+                  <select id="res-slot-select" class="res-input">
+                    <option value="07:00 AM - 09:00 AM">07:00 AM - 09:00 AM (Turno Matutino)</option>
+                    <option value="10:00 AM - 12:00 PM">10:00 AM - 12:00 PM (Media Mañana)</option>
+                    <option value="03:00 PM - 05:00 PM">03:00 PM - 05:00 PM (Turno Tarde)</option>
+                    <option value="05:30 PM - 07:30 PM">05:30 PM - 07:30 PM (Turno Vespertino)</option>
+                  </select>
+                  <span class="field-hint">Ejemplo: "07:00 AM - 09:00 AM" para actividades deportivas con menor radiación.</span>
+                </div>
+
+                <div class="res-field full-span">
+                  <label for="res-guests-input">Número de Asistentes (Incluyéndote) *</label>
+                  <input type="number" id="res-guests-input" class="res-input" min="1" max="25" placeholder="Ej. 4 (mínimo 1, máximo 25 personas por grupo)" />
+                  <span class="field-hint">Ejemplo: Escribe "4" si asistirás con 3 familiares o amigos.</span>
+                </div>
+              </div>
+
+              <div class="res-nav-footer">
+                <button type="button" class="btn-outline-dark" onclick="switchMainView('explorar')">← Volver al Explorador</button>
+                <button type="button" class="btn-primary-green" onclick="validateAndGoStep(2)">Continuar a Datos del Vecino →</button>
+              </div>
+            </div>
+
+            <!-- SECCIÓN 2: DATOS DE LA PERSONA SOLICITANTE -->
+            <div id="res-step-2" class="res-step-section">
+              <h3 class="res-section-title">Paso 2 de 3: Datos del Vecino Solicitante</h3>
+              <p class="res-section-sub">Ingresa tus datos de identificación para emitir tu pase de ingreso. Cada campo incluye un ejemplo del formato esperado.</p>
+
+              <div id="res-step2-alert"></div>
+
+              <div class="res-form-grid">
+                <div class="res-field">
+                  <label for="res-fullname">Nombre Completo y Apellidos *</label>
+                  <input type="text" id="res-fullname" class="res-input" placeholder="Ej. María Fernanda Quispe Rojas" />
+                  <span class="field-hint">Ingresa tus nombres y apellidos tal como figuran en tu documento de identidad.</span>
+                </div>
+
+                <div class="res-field">
+                  <label for="res-dni">Documento de Identidad (DNI / CE) *</label>
+                  <input type="text" id="res-dni" class="res-input" maxlength="12" placeholder="Ej. 72489103 (8 dígitos para DNI)" />
+                  <span class="field-hint">Solo números, entre 8 y 12 caracteres sin espacios ni guiones.</span>
+                </div>
+
+                <div class="res-field">
+                  <label for="res-phone">Teléfono Celular de Contacto *</label>
+                  <input type="tel" id="res-phone" class="res-input" placeholder="Ej. 987 654 321" />
+                  <span class="field-hint">Número móvil de 9 dígitos para recibir alertas de clima o mantenimiento.</span>
+                </div>
+
+                <div class="res-field">
+                  <label for="res-email">Correo Electrónico *</label>
+                  <input type="email" id="res-email" class="res-input" placeholder="Ej. maria.quispe@correo.pe" />
+                  <span class="field-hint">Te enviaremos una copia digital de tu comprobante de reserva.</span>
+                </div>
+
+                <div class="res-field full-span">
+                  <label for="res-notes">Actividad Principal o Requerimiento Especial (Opcional)</label>
+                  <input type="text" id="res-notes" class="res-input" placeholder="Ej. Caminata matutina con mascota con correa / Partido amistoso de fútbol 7" />
+                  <span class="field-hint">Indica si llevas bicicleta, mascota o necesitas acceso preferencial para silla de ruedas.</span>
+                </div>
+              </div>
+
+              <div class="res-nav-footer">
+                <button type="button" class="btn-outline-dark" onclick="goToResStep(1)">← Anterior: Lugar y Fecha</button>
+                <button type="button" class="btn-primary-green" onclick="validateAndGoStep(3)">Revisar Resumen Final →</button>
+              </div>
+            </div>
+
+            <!-- SECCIÓN 3: REVISIÓN Y CONFIRMACIÓN -->
+            <div id="res-step-3" class="res-step-section">
+              <h3 class="res-section-title">Paso 3 de 3: Revisión Final y Confirmación de Reserva</h3>
+              <p class="res-section-sub">Verifica que los datos del espacio, fecha y tus datos personales sean correctos antes de confirmar.</p>
+
+              <div id="res-step3-alert"></div>
+
+              <div class="summary-preview-grid">
+                <div class="summary-card-box">
+                  <h4>1. Lugar y Horario Seleccionado</h4>
+                  <div class="summary-row"><span>Espacio Público:</span><strong id="prev-space-name">—</strong></div>
+                  <div class="summary-row"><span>Distrito / Dirección:</span><strong id="prev-space-addr">—</strong></div>
+                  <div class="summary-row"><span>Fecha Programada:</span><strong id="prev-date">—</strong></div>
+                  <div class="summary-row"><span>Bloque Horario:</span><strong id="prev-slot">—</strong></div>
+                  <div class="summary-row"><span>Asistentes:</span><strong id="prev-guests">—</strong></div>
+                </div>
+
+                <div class="summary-card-box">
+                  <h4>2. Datos de la Persona Titular</h4>
+                  <div class="summary-row"><span>Nombre Completo:</span><strong id="prev-fullname">—</strong></div>
+                  <div class="summary-row"><span>DNI / CE:</span><strong id="prev-dni">—</strong></div>
+                  <div class="summary-row"><span>Teléfono:</span><strong id="prev-phone">—</strong></div>
+                  <div class="summary-row"><span>Correo Electrónico:</span><strong id="prev-email">—</strong></div>
+                  <div class="summary-row"><span>Actividad / Notas:</span><strong id="prev-notes">—</strong></div>
+                </div>
+              </div>
+
+              <div class="res-nav-footer">
+                <button type="button" class="btn-outline-dark" onclick="goToResStep(2)">← Editar Datos Personales</button>
+                <button type="button" class="btn-primary-green" onclick="confirmOfficialReservation()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  Confirmar Reserva Oficial
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- COMPROBANTE OFICIAL DE CONFIRMACIÓN -->
+          <div id="confirmation-receipt-card" class="confirmation-receipt">
+            <div class="receipt-banner">
+              <div style="display:flex; align-items:center; gap:14px;">
+                <div style="width:48px; height:48px; border-radius:14px; background:var(--green-forest); color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div>
+                  <span style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--green-forest); letter-spacing:0.05em;">Reserva Confirmada y Verificada</span>
+                  <h2 style="font-size:22px; font-weight:900; color:var(--ink-black);">¡Tu reserva ha sido registrada con éxito!</h2>
+                  <p style="font-size:13px; color:var(--ink-body);">Presenta este código en el módulo de ingreso del espacio público.</p>
+                </div>
+              </div>
+
+              <div style="background:#FFFFFF; border:2px solid var(--ink-black); border-radius:12px; padding:10px 16px; text-align:center;">
+                <div style="font-size:10px; font-weight:800; color:var(--ink-muted); text-transform:uppercase;">Código de Reserva</div>
+                <div id="receipt-code" style="font-size:18px; font-weight:900; color:var(--green-forest); letter-spacing:0.04em;">ECO-2026-0000</div>
+              </div>
+            </div>
+
+            <div class="summary-preview-grid">
+              <div class="summary-card-box">
+                <h4>Resumen del Lugar y Fecha</h4>
+                <div class="summary-row"><span>Espacio Público:</span><strong id="rec-space">—</strong></div>
+                <div class="summary-row"><span>Categoría:</span><strong id="rec-category">—</strong></div>
+                <div class="summary-row"><span>Ubicación:</span><strong id="rec-address">—</strong></div>
+                <div class="summary-row"><span>Fecha de Visita:</span><strong id="rec-date">—</strong></div>
+                <div class="summary-row"><span>Horario:</span><strong id="rec-slot">—</strong></div>
+                <div class="summary-row"><span>Cantidad de Personas:</span><strong id="rec-guests">—</strong></div>
+              </div>
+
+              <div class="summary-card-box">
+                <h4>Resumen de Datos de la Persona</h4>
+                <div class="summary-row"><span>Titular de la Reserva:</span><strong id="rec-fullname">—</strong></div>
+                <div class="summary-row"><span>Documento (DNI/CE):</span><strong id="rec-dni">—</strong></div>
+                <div class="summary-row"><span>Teléfono Celular:</span><strong id="rec-phone">—</strong></div>
+                <div class="summary-row"><span>Correo Electrónico:</span><strong id="rec-email">—</strong></div>
+                <div class="summary-row"><span>Actividad Declarada:</span><strong id="rec-notes">—</strong></div>
+                <div class="summary-row"><span>Emitido el:</span><strong id="rec-timestamp">—</strong></div>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:20px; padding-top:16px; border-top:1px solid var(--border-light);">
+              <button type="button" class="btn-outline-dark" onclick="copyReceiptSummary()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copiar Comprobante
+              </button>
+              <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                <button type="button" class="btn-outline-dark" onclick="startNewReservation()">Realizar otra reserva</button>
+                <button type="button" class="btn-primary-green" onclick="switchMainView('explorar')">Volver al Explorador</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- =======================================================================
+       5. MODAL DETALLADO: EXPERIENCIA ANTES / DURANTE / DESPUÉS
+       ======================================================================= -->
+  <div id="space-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-space-title" onclick="if(event.target===this) closeSpaceModal()">
+    <div class="modal-dialog">
+      <div class="modal-hero">
+        <button class="modal-close-btn" onclick="closeSpaceModal()" aria-label="Cerrar ficha">✕</button>
+        <img id="modal-hero-img" src="" alt="" />
+        <div class="modal-hero-overlay">
+          <div class="modal-hero-badges" id="modal-hero-badges"></div>
+          <h2 class="modal-hero-title" id="modal-space-title">Nombre del Espacio</h2>
+          <div class="modal-hero-sub" id="modal-hero-sub"></div>
+        </div>
+      </div>
+
+      <!-- Pestañas de Ciclo de Visita -->
+      <div class="modal-tabs" role="tablist">
+        <button class="modal-tab-btn active" data-tab="antes" onclick="switchModalTab('antes')">
+          <span>1.</span> Antes de ir (Requisitos y Reserva)
+        </button>
+        <button class="modal-tab-btn" data-tab="durante" onclick="switchModalTab('durante')">
+          <span>2.</span> Durante tu visita (En Vivo)
+        </button>
+        <button class="modal-tab-btn" data-tab="despues" onclick="switchModalTab('despues')">
+          <span>3.</span> Después (Reseñas y Reporte)
+        </button>
+      </div>
+
+      <div class="modal-tab-content">
+        <!-- PESTAÑA 1: ANTES DE IR -->
+        <div id="pane-antes" class="tab-pane active">
+          <div id="modal-status-warning"></div>
+
+          <div class="info-grid-2">
+            <div class="info-card green-accent">
+              <h4>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                Requisitos y Qué Llevar
+              </h4>
+              <ul id="modal-req-list" class="check-list"></ul>
+            </div>
+
+            <div class="info-card warn-accent">
+              <h4>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                Objetos Prohibidos (Prevención)
+              </h4>
+              <ul id="modal-proh-list" class="check-list"></ul>
+            </div>
+          </div>
+
+          <div class="info-card" style="margin-bottom:18px;">
+            <h4 style="color:var(--ink-black);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Cómo llegar y Accesos Habilitados
+            </h4>
+            <p id="modal-directions" style="font-size:13px; color:var(--ink-body);"></p>
+          </div>
+
+          <!-- Formulario de Planificación / Reserva Rápida con Validación -->
+          <div class="plan-form-box">
+            <h4>Registrar o Reservar Visita (Prevención de Aforo)</h4>
+            <div class="form-row-3">
+              <div class="field-group">
+                <label for="visit-date">Fecha de visita</label>
+                <input type="date" id="visit-date" class="field-control" />
+              </div>
+              <div class="field-group">
+                <label for="visit-slot">Turno horario</label>
+                <select id="visit-slot" class="field-control">
+                  <option value="07:00 - 09:00">07:00 - 09:00 (Mañana)</option>
+                  <option value="10:00 - 12:00">10:00 - 12:00 (Media mañana)</option>
+                  <option value="15:00 - 17:00">15:00 - 17:00 (Tarde)</option>
+                  <option value="17:30 - 19:30">17:30 - 19:30 (Vespertino)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="visit-name">Nombre del vecino</label>
+                <input type="text" id="visit-name" class="field-control" placeholder="Ej. Lucía Paredes" />
+              </div>
+            </div>
+            <div id="visit-form-feedback"></div>
+            <button class="btn-primary-green" onclick="submitVisitPlan()">
+              Confirmar Planificación de Visita
+            </button>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 2: DURANTE TU VISITA -->
+        <div id="pane-durante" class="tab-pane">
+          <div class="info-card" style="margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:14px;">Aforo en Tiempo Real</strong>
+              <span id="modal-live-occ-label" style="font-size:13px; font-weight:800; color:var(--green-forest);"></span>
+            </div>
+            <div class="progress-track" style="height:11px;">
+              <div id="modal-live-occ-bar" class="progress-fill" style="width:40%;"></div>
+            </div>
+            <p id="modal-last-sync" style="font-size:11px; color:var(--ink-muted); margin-top:8px;"></p>
+          </div>
+
+          <h4 style="font-size:13px; font-weight:800; text-transform:uppercase; color:var(--ink-black);">Estado de Servicios e Infraestructura</h4>
+          <div id="modal-services-grid" class="services-grid"></div>
+
+          <div class="map-schematic">
+            <div>
+              <strong style="font-size:13px; color:var(--ink-black); display:block;">Mapa Esquemático y Punto de Encuentro</strong>
+              <span id="modal-map-coords" style="font-size:12px; color:var(--ink-body);"></span>
+            </div>
+            <button class="btn-outline-dark" onclick="shareCurrentSpace()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              Compartir Ficha con Vecinos
+            </button>
+          </div>
+        </div>
+
+        <!-- PESTAÑA 3: DESPUÉS DE TU VISITA -->
+        <div id="pane-despues" class="tab-pane">
+          <div class="info-card" style="margin-bottom:16px;">
+            <h4 style="color:var(--ink-black);">Evalúa tu experiencia y reporta el estado del espacio</h4>
+            <p style="font-size:12px; color:var(--ink-body);">Tu aporte actualiza la calificación comunitaria y alerta a las cuadrillas de limpieza o seguridad.</p>
+
+            <div class="star-row" id="modal-star-row">
+              <button type="button" class="star-btn selected" onclick="setRating(1)">★</button>
+              <button type="button" class="star-btn selected" onclick="setRating(2)">★</button>
+              <button type="button" class="star-btn selected" onclick="setRating(3)">★</button>
+              <button type="button" class="star-btn selected" onclick="setRating(4)">★</button>
+              <button type="button" class="star-btn selected" onclick="setRating(5)">★</button>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 2fr; gap:10px; margin-bottom:10px;">
+              <select id="report-type" class="field-control">
+                <option value="Todo en orden">Todo en orden y limpio</option>
+                <option value="Limpieza requerida">Requiere limpieza / tachos llenos</option>
+                <option value="Luminaria / Infraestructura">Luminaria o banca por reparar</option>
+                <option value="Seguridad / Serenazgo">Solicitar ronda preventiva</option>
+              </select>
+              <input type="text" id="report-comment" class="field-control" placeholder="Escribe tu reseña o detalle del reporte ciudadano..." />
+            </div>
+
+            <button class="btn-primary-green" onclick="submitPostVisitReport()">
+              Publicar Reseña y Reporte Ciudadano
+            </button>
+          </div>
+
+          <h4 style="font-size:13px; font-weight:800; text-transform:uppercase; color:var(--ink-black);">Reseñas Verificadas de Vecinos</h4>
+          <div id="modal-reviews-list" class="reviews-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       6. MODAL DE GUÍA VECINAL Y AYUDA RÁPIDA (PRINCIPIO UX #5)
+       ======================================================================= -->
+  <div id="help-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" onclick="if(event.target===this) closeHelpModal()">
+    <div class="modal-dialog modal-sm" style="padding:26px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid var(--border-light); margin-bottom:16px;">
+        <h3 id="help-modal-title" style="font-size:18px; font-weight:900;">Guía Vecinal y Ayuda Rápida</h3>
+        <button onclick="closeHelpModal()" style="background:var(--bg-muted); border:none; width:32px; height:32px; border-radius:50%; font-weight:800;">✕</button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:12px; font-size:13px; color:var(--ink-body);">
+        <div class="info-card green-accent">
+          <h4>1. Cómo usar el Asistente Vecinal IA</h4>
+          <p>Ingresa palabras clave sobre tu plan (ej. <em>"correr con mi perro"</em> o <em>"ruta segura en bici con niños"</em>). La IA evaluará permisos de mascotas, ciclovías segregadas y aforo disponible.</p>
+        </div>
+        <div class="info-card">
+          <h4 style="color:var(--ink-black);">2. Significado de los Estados en Vivo</h4>
+          <p><strong>Abierto (Verde):</strong> Ingreso fluido con aforo bajo o moderado.<br/>
+             <strong>Aforo Alto (Ámbar):</strong> Supera el 80% de capacidad; se sugiere planificar turno.<br/>
+             <strong>Mantenimiento (Rojo):</strong> Cerrado temporalmente por mejora de infraestructura.</p>
+        </div>
+        <div class="info-card">
+          <h4 style="color:var(--ink-black);">3. Prevención de Errores y Normas</h4>
+          <p>Antes de asistir, revisa la pestaña <strong>"Antes de ir"</strong> de cada ficha para verificar objetos prohibidos (envases de vidrio, toperoles metálicos o mascotas en losas sintéticas).</p>
+        </div>
+      </div>
+
+      <div style="margin-top:18px; text-align:right;">
+        <button class="btn-primary-green" onclick="closeHelpModal()">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       7. FOOTER INSTITUCIONAL
+       ======================================================================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="brand-icon" style="width:34px; height:34px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            </div>
+            <strong style="font-size:18px; font-weight:900;">Eco<span style="color:var(--green-active);">Vecino</span></strong>
+          </div>
+          <p class="footer-desc">
+            Plataforma digital orientada a mejorar la experiencia de los vecinos antes, durante y después de visitar parques zonales, espacios deportivos, rutas de ciclovía y áreas verdes comunitarias.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h5>Categorías</h5>
+          <ul>
+            <li><button onclick="selectCategory('Parques Zonales'); scrollToExplorer()">Parques Zonales</button></li>
+            <li><button onclick="selectCategory('Espacios Deportivos'); scrollToExplorer()">Espacios Deportivos</button></li>
+            <li><button onclick="selectCategory('Rutas de Ciclovía'); scrollToExplorer()">Rutas de Ciclovía</button></li>
+            <li><button onclick="selectCategory('Áreas Verdes Comunitarias'); scrollToExplorer()">Áreas Verdes Comunitarias</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Transparencia y Ayuda</h5>
+          <ul>
+            <li><button onclick="openHelpModal()">Guía Vecinal y Ayuda Rápida</button></li>
+            <li><button onclick="openSpaceModal('pz-huiracocha', 'despues')">Reportar Mantenimiento</button></li>
+            <li><span>Actualización continua cada 15 min</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 EcoVecino — Red Vecinal & Gestión de Espacios Públicos Verificados.</span>
+        <span>Diseño accesible · Regla visual 60% Blanco · 20% Verde · 10% Negro.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast de Retroalimentación Inmediata -->
+  <div id="toast-box" class="toast" role="status" aria-live="polite">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    <span id="toast-msg">Acción completada</span>
+  </div>
+
+  <!-- =======================================================================
+       8. JAVASCRIPT: DATOS, MOTOR DE IA, FILTROS Y EXPERIENCIA INTERACTIVA
+       ======================================================================= -->
+  <script>
+    // Fallback SVG elegante si alguna imagen externa falla en cargar
+    const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+        <rect width="800" height="450" fill="#ECFDF5"/>
+        <circle cx="400" cy="190" r="56" fill="#15803D" opacity="0.15"/>
+        <path d="M400 155c-22 0-38 17-38 38 0 24 38 57 38 57s38-33 38-57c0-21-16-38-38-38z" fill="#15803D"/>
+        <text x="400" y="295" font-family="sans-serif" font-size="20" font-weight="bold" fill="#0F172A" text-anchor="middle">EcoVecino · Espacio Público Verificado</text>
+      </svg>`
+    );
+
+    // Catálogo de 8 espacios reales/contextualizados en Lima (2 por categoría)
+    const SPACES = [
+      {
+        id: 'pz-huiracocha',
+        name: 'Parque Zonal Huiracocha',
+        category: 'Parques Zonales',
+        district: 'San Juan de Lurigancho',
+        address: 'Av. Próceres de la Independencia cdra. 15, SJL',
+        distance: '1.8 km',
+        hours: '06:00 AM - 06:00 PM',
+        status: 'Abierto',
+        statusType: 'open',
+        occupancy: 148,
+        capacity: 420,
+        lastUpdated: 'Hace 6 min · Brigada Zona Este',
+        image: 'https://images.unsplash.com/photo-1585938389612-a552a28d6914?auto=format&fit=crop&w=900&q=80',
+        keywords: ['correr', 'perro', 'mascota', 'mañana', 'familia', 'laguna', 'picnic', 'caminar', 'trotar', 'parque'],
+        directions: 'Acceso peatonal y ciclista por Puerta N° 1 (Av. Próceres) a 2 cuadras de la Estación Los Jardines del Metro.',
+        requirements: [
+          'DNI físico o digital para control de ingreso vecinal.',
+          'Mascotas bienvenidas con correa y bolsas biodegradables.',
+          'Calzado deportivo en circuitos de trote.'
+        ],
+        prohibited: [
+          'Envases de vidrio y bebidas alcohólicas.',
+          'Parrillas o fogatas fuera de la zona habilitada.',
+          'Parlantes de alto volumen que perturben la fauna.'
+        ],
+        services: [
+          { name: 'Baños Públicos', state: 'Operativos' },
+          { name: 'Bebederos', state: 'Activos' },
+          { name: 'Iluminación', state: '100% LED' },
+          { name: 'Serenazgo', state: 'Permanente' }
+        ],
+        reviews: [
+          { author: 'Carlos M.', date: 'Ayer', rating: 5, text: 'Excelente circuito para correr temprano con mi perro, muy limpio y seguro.' },
+          { author: 'Valeria R.', date: 'Hace 3 días', rating: 4, text: 'La laguna y las zonas de sombra están muy bien cuidadas para ir en familia.' }
+        ]
+      },
+      {
+        id: 'pz-el-olivar',
+        name: 'Parque El Olivar',
+        category: 'Parques Zonales',
+        district: 'San Isidro',
+        address: 'Calle La República cdra. 4, San Isidro',
+        distance: '2.4 km',
+        hours: '06:00 AM - 09:00 PM',
+        status: 'Abierto',
+        statusType: 'open',
+        occupancy: 74,
+        capacity: 260,
+        lastUpdated: 'Hace 4 min · Patrullaje Ambiental',
+        image: 'https://images.unsplash.com/photo-1519331379826-f10be5486c6f?auto=format&fit=crop&w=900&q=80',
+        keywords: ['leer', 'tranquilo', 'árboles', 'sombra', 'caminar', 'familia', 'naturaleza', 'relajarse', 'aves', 'mañana'],
+        directions: 'Ingreso libre por Av. Antero Aspíllaga y Calle La República. Cuenta con estacionamiento de bicicletas.',
+        requirements: [
+          'Respetar senderos señalizados y áreas de protección de olivos centenarios.',
+          'Mantener silencio moderado en zonas de lectura.'
+        ],
+        prohibited: [
+          'Ingreso de bicicletas o scooters circulando dentro de senderos peatonales.',
+          'Juegos con pelota o actividades de impacto sobre el césped.',
+          'Alimentar a las aves o peces de la laguna.'
+        ],
+        services: [
+          { name: 'Baños Públicos', state: 'Operativos' },
+          { name: 'Puntos Hidratación', state: 'Activos' },
+          { name: 'Iluminación', state: 'Ornamental' },
+          { name: 'Seguridad', state: '24 Horas' }
+        ],
+        reviews: [
+          { author: 'Fernanda T.', date: 'Hoy', rating: 5, text: 'El mejor lugar de Lima para leer tranquilo bajo árboles centenarios.' }
+        ]
+      },
+      {
+        id: 'ed-bonilla-miraflores',
+        name: 'Complejo Deportivo Municipal Miraflores',
+        category: 'Espacios Deportivos',
+        district: 'Miraflores',
+        address: 'Av. del Ejército 1300, Miraflores',
+        distance: '3.1 km',
+        hours: '07:00 AM - 10:00 PM',
+        status: 'Aforo Alto',
+        statusType: 'high',
+        occupancy: 94,
+        capacity: 110,
+        lastUpdated: 'Hace 2 min · Sensor Acceso Deportivo #02',
+        image: 'https://images.unsplash.com/photo-1575361204480-aadea25e6e68?auto=format&fit=crop&w=900&q=80',
+        keywords: ['fútbol', 'cancha', 'amigos', 'deporte', 'tenis', 'vóley', 'entrenar', 'pelota', 'partido'],
+        directions: 'Ubicado frente al malecón de Av. del Ejército. Ciclovía directa en la puerta principal.',
+        requirements: [
+          'Reserva previa por bloque horario de 2 horas.',
+          'Zapatillas de grass sintético (sin toperoles metálicos).',
+          'Presentarse 10 minutos antes del inicio del turno.'
+        ],
+        prohibited: [
+          'Toperoles de aluminio o calzado que dañe el césped sintético.',
+          'Mascotas dentro de las losas y canchas.',
+          'Bebidas energizantes en envase de vidrio.'
+        ],
+        services: [
+          { name: 'Vestuarios', state: 'Abiertos' },
+          { name: 'Hidratación', state: 'Operativa' },
+          { name: 'Reflectores LED', state: 'Activos' },
+          { name: 'Tópico', state: 'Disponible' }
+        ],
+        reviews: [
+          { author: 'Diego S.', date: 'Hace 2 días', rating: 5, text: 'Canchas de fútbol 7 impecables para jugar con amigos por la noche.' }
+        ]
+      },
+      {
+        id: 'ed-polideportivo-san-borja',
+        name: 'Polideportivo San Borja',
+        category: 'Espacios Deportivos',
+        district: 'San Borja',
+        address: 'Av. Malachowsky 560, San Borja',
+        distance: '2.9 km',
+        hours: '06:30 AM - 09:30 PM',
+        status: 'Mantenimiento',
+        statusType: 'maint',
+        occupancy: 0,
+        capacity: 140,
+        lastUpdated: 'Hace 15 min · Mantenimiento de pista atlética',
+        image: 'https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=900&q=80',
+        keywords: ['atletismo', 'básquet', 'vóley', 'correr', 'pista', 'deporte', 'entrenar'],
+        directions: 'Acceso por Av. Malachowsky a 3 cuadras de Av. Aviación.',
+        requirements: [
+          'Reapertura programada para mañana a las 06:30 AM.',
+          'Inscripción vecinal gratuita para uso de pista atlética.'
+        ],
+        prohibited: [
+          'Acceso restringido hoy por pintado de carriles atléticos.',
+          'Ingreso de bicicletas o patines sobre el tartán.'
+        ],
+        services: [
+          { name: 'Baños Públicos', state: 'En mejora' },
+          { name: 'Hidratación', state: 'Operativa' },
+          { name: 'Iluminación', state: 'Activa' },
+          { name: 'Control Acceso', state: 'Activo' }
+        ],
+        reviews: [
+          { author: 'Jorge P.', date: 'Hace 5 días', rating: 4, text: 'Muy buena pista atlética; qué bueno que estén renovando la pintura.' }
+        ]
+      },
+      {
+        id: 'rc-ciclovia-arequipa',
+        name: 'Ciclovía Av. Arequipa',
+        category: 'Rutas de Ciclovía',
+        district: 'Lince / San Isidro / Miraflores',
+        address: 'Berma Central Av. Arequipa (Cdras. 14 a 45)',
+        distance: '0.9 km',
+        hours: '05:30 AM - 10:30 PM',
+        status: 'Abierto',
+        statusType: 'open',
+        occupancy: 68,
+        capacity: 280,
+        lastUpdated: 'Hace 3 min · Patrullaje Ciclista',
+        image: 'https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=900&q=80',
+        keywords: ['bici', 'bicicleta', 'ruta', 'segura', 'niños', 'familia', 'ciclovía', 'scooter', 'patines', 'sombra'],
+        directions: 'Eje troncal arbolado con estaciones de auxilio mecánico cada 10 cuadras y semáforos ciclistas.',
+        requirements: [
+          'Casco protector recomendado para adultos y obligatorio para niños.',
+          'Luces delantera y trasera en horario nocturno.',
+          'Circular por el carril derecho y respetar cruces peatonales.'
+        ],
+        prohibited: [
+          'Motocicletas a combustión o vehículos motorizados.',
+          'Circular a más de 20 km/h en tramos familiares.'
+        ],
+        services: [
+          { name: 'Estación Mecánica', state: '4 Activas' },
+          { name: 'Bebederos', state: 'Operativos' },
+          { name: 'Iluminación', state: '100% LED' },
+          { name: 'Fiscalización', state: 'En ruta' }
+        ],
+        reviews: [
+          { author: 'Andrea G.', date: 'Ayer', rating: 5, text: 'Ruta súper segura y sombreada para ir en bici con niños los fines de semana.' }
+        ]
+      },
+      {
+        id: 'rc-ciclovia-costa-verde',
+        name: 'Ciclovía Costa Verde — Tramo Panorámico',
+        category: 'Rutas de Ciclovía',
+        district: 'Magdalena / San Isidro / Miraflores',
+        address: 'Malecón Costero Costa Verde (Bajada Sucre a Bajada Balta)',
+        distance: '3.6 km',
+        hours: '05:00 AM - 10:00 PM',
+        status: 'Abierto',
+        statusType: 'open',
+        occupancy: 92,
+        capacity: 300,
+        lastUpdated: 'Hace 5 min · Estación Mirador',
+        image: 'https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?auto=format&fit=crop&w=900&q=80',
+        keywords: ['bici', 'bicicleta', 'correr', 'mar', 'ruta', 'entrenar', 'mañana', 'ciclovía', 'aire libre'],
+        directions: 'Acceso seguro mediante puentes peatonales/ciclistas de Magdalena, San Isidro y Miraflores.',
+        requirements: [
+          'Casco obligatorio y kit básico de hidratación.',
+          'Mantener distancia de seguridad frente a ráfagas de viento costero.'
+        ],
+        prohibited: [
+          'Invasión de la vía vehicular rápida.',
+          'Arrojar residuos plásticos hacia el acantilado o playa.'
+        ],
+        services: [
+          { name: 'Baños Públicos', state: 'En malecones' },
+          { name: 'Hidratación', state: '2 Puntos' },
+          { name: 'Iluminación', state: 'Operativa' },
+          { name: 'Serenazgo', state: 'Móvil' }
+        ],
+        reviews: [
+          { author: 'Mateo L.', date: 'Hace 2 días', rating: 5, text: 'Ideal para entrenar fondo en bicicleta o correr frente al mar por la mañana.' }
+        ]
+      },
+      {
+        id: 'av-biohuerto-barranco',
+        name: 'Biohuerto Comunitario Barranco',
+        category: 'Áreas Verdes Comunitarias',
+        district: 'Barranco',
+        address: 'Jr. Batalla de Junín 340, Barranco',
+        distance: '4.1 km',
+        hours: '07:30 AM - 06:30 PM',
+        status: 'Abierto',
+        statusType: 'open',
+        occupancy: 18,
+        capacity: 65,
+        lastUpdated: 'Hace 9 min · Comité Vecinal Agrourbano',
+        image: 'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=900&q=80',
+        keywords: ['leer', 'tranquilo', 'plantas', 'biohuerto', 'árboles', 'sombra', 'yoga', 'comunidad', 'aire libre'],
+        directions: 'A 4 cuadras de la Plaza Municipal de Barranco. Ingreso peatonal con rampa accesible.',
+        requirements: [
+          'Caminar exclusivamente por los senderos de piedra.',
+          'Inscripción previa para talleres sabatinos de compostaje.'
+        ],
+        prohibited: [
+          'Arrancar hortalizas, flores o semillas sin supervisión.',
+          'Juegos con pelota o bicicletas dentro de las camas de cultivo.'
+        ],
+        services: [
+          { name: 'Baño Ecológico', state: 'Operativo' },
+          { name: 'Agua de Riego', state: 'Activa' },
+          { name: 'Pérgola Lectura', state: 'Disponible' },
+          { name: 'Guía Vecinal', state: 'Presente' }
+        ],
+        reviews: [
+          { author: 'Sofía V.', date: 'Hoy', rating: 5, text: 'Un oasis silencioso con pérgolas de madera perfectas para leer o meditar.' }
+        ]
+      },
+      {
+        id: 'av-jardin-jesus-maria',
+        name: 'Jardín Vecinal Jesús María',
+        category: 'Áreas Verdes Comunitarias',
+        district: 'Jesús María',
+        address: 'Av. Salaverry cdra. 18 (Zona Jardín Botánico Vecinal)',
+        distance: '1.5 km',
+        hours: '06:30 AM - 08:30 PM',
+        status: 'Abierto',
+        statusType: 'open',
+        occupancy: 34,
+        capacity: 100,
+        lastUpdated: 'Hace 7 min · Junta Vecinal Sector 4',
+        image: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=900&q=80',
+        keywords: ['perro', 'mascota', 'leer', 'tranquilo', 'árboles', 'sombra', 'caminar', 'familia', 'mañana'],
+        directions: 'Frente a la berma arbolada de Av. Salaverry, con acceso directo desde la ciclovía.',
+        requirements: [
+          'Mascotas con correa en zona de jardín; área canina cercada disponible.',
+          'Separar residuos en los contenedores de reciclaje.'
+        ],
+        prohibited: [
+          'Dejar excretas de mascotas sin recoger.',
+          'Uso de equipos de sonido amplificados.'
+        ],
+        services: [
+          { name: 'Baños Públicos', state: 'Operativos' },
+          { name: 'Bebedero Canino', state: 'Activo' },
+          { name: 'Iluminación', state: '100% LED' },
+          { name: 'Serenazgo', state: 'Permanente' }
+        ],
+        reviews: [
+          { author: 'Rodrigo C.', date: 'Ayer', rating: 5, text: 'Muy tranquilo para pasear con mi perro por la mañana y descansar bajo los árboles.' }
+        ]
+      }
+    ];
+
+    // Estado de la aplicación
+    let state = {
+      category: 'Todos',
+      searchQuery: '',
+      openNowOnly: false,
+      aiRecommendedIds: null,
+      activeModalSpaceId: null,
+      selectedRating: 5
+    };
+
+    // Inicialización
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCatalog();
+      setMinVisitDate();
+      initReservationModule();
+    });
+
+    function setMinVisitDate() {
+      const dateInput = document.getElementById('visit-date');
+      if (!dateInput) return;
+      const today = new Date().toISOString().split('T')[0];
+      dateInput.min = today;
+      dateInput.value = today;
+    }
+
+    // -----------------------------------------------------------------------
+    // NAVEGACIÓN ENTRE VISTAS PRINCIPALES (EXPLORADOR VS RESERVA POR SECCIONES)
+    // -----------------------------------------------------------------------
+    function switchMainView(viewName, preselectSpaceId = null) {
+      document.getElementById('view-explorar').classList.toggle('active', viewName === 'explorar');
+      document.getElementById('view-reservar').classList.toggle('active', viewName === 'reservar');
+
+      document.getElementById('menu-btn-explorar').classList.toggle('active', viewName === 'explorar');
+      document.getElementById('menu-btn-reservar').classList.toggle('active', viewName === 'reservar');
+
+      if (viewName === 'reservar') {
+        document.getElementById('reservation-form-card').style.display = 'block';
+        document.getElementById('confirmation-receipt-card').classList.remove('visible');
+        if (preselectSpaceId) {
+          const selectEl = document.getElementById('res-space-select');
+          if (selectEl) {
+            selectEl.value = preselectSpaceId;
+            onResSpaceChange();
+          }
+        }
+        goToResStep(1);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // -----------------------------------------------------------------------
+    // MÓDULO DE RESERVAS POR SECCIONES + DICTADO POR VOZ
+    // -----------------------------------------------------------------------
+    let currentResStep = 1;
+    let speechRecognitionInstance = null;
+    let isRecordingVoice = false;
+
+    function initReservationModule() {
+      const selectEl = document.getElementById('res-space-select');
+      const resDateEl = document.getElementById('res-date-input');
+      if (!selectEl || !resDateEl) return;
+
+      selectEl.innerHTML = SPACES.map(s =>
+        `<option value="${s.id}">${s.name} — ${s.district} (${s.status})</option>`
+      ).join('');
+
+      const today = new Date().toISOString().split('T')[0];
+      resDateEl.min = today;
+      resDateEl.value = today;
+      onResSpaceChange();
+    }
+
+    function onResSpaceChange() {
+      const spaceId = document.getElementById('res-space-select').value;
+      const dateVal = document.getElementById('res-date-input').value;
+      const space = SPACES.find(s => s.id === spaceId);
+      const alertBox = document.getElementById('res-step1-alert');
+      const today = new Date().toISOString().split('T')[0];
+
+      if (!space || !alertBox) return;
+
+      if (space.statusType === 'maint' && dateVal === today) {
+        alertBox.innerHTML = `<div class="alert-box alert-red">⚠️ <strong>Prevención de errores:</strong> "${space.name}" se encuentra en mantenimiento hoy. Por favor elige una fecha futura (mañana o posterior) para reservar.</div>`;
+      } else if (space.statusType === 'high') {
+        alertBox.innerHTML = `<div class="alert-box alert-amber">⚠️ <strong>Alta demanda:</strong> "${space.name}" presenta aforo alto. Te recomendamos confirmar tu turno horario con anticipación.</div>`;
+      } else {
+        alertBox.innerHTML = `<div class="alert-box alert-green">✓ <strong>Espacio disponible:</strong> "${space.name}" (${space.hours}) acepta reservas para la fecha seleccionada.</div>`;
+      }
+    }
+
+    function goToResStep(stepNum) {
+      currentResStep = stepNum;
+      [1, 2, 3].forEach(num => {
+        const section = document.getElementById(`res-step-${num}`);
+        const pill = document.getElementById(`res-pill-${num}`);
+        if (section) section.classList.toggle('active', num === stepNum);
+        if (pill) {
+          pill.classList.remove('active', 'completed');
+          if (num === stepNum) pill.classList.add('active');
+          else if (num < stepNum) pill.classList.add('completed');
+        }
+      });
+
+      if (stepNum === 3) {
+        populateReviewPreview();
+      }
+    }
+
+    function validateAndGoStep(targetStep) {
+      const today = new Date().toISOString().split('T')[0];
+
+      if (targetStep >= 2) {
+        const spaceId = document.getElementById('res-space-select').value;
+        const dateVal = document.getElementById('res-date-input').value;
+        const guestsVal = parseInt(document.getElementById('res-guests-input').value, 10);
+        const space = SPACES.find(s => s.id === spaceId);
+        const alert1 = document.getElementById('res-step1-alert');
+
+        if (!dateVal || dateVal < today) {
+          alert1.innerHTML = `<div class="alert-box alert-red">⚠️ Selecciona una fecha válida (hoy o una fecha futura).</div>`;
+          return;
+        }
+        if (space && space.statusType === 'maint' && dateVal === today) {
+          alert1.innerHTML = `<div class="alert-box alert-red">⚠️ No es posible reservar "${space.name}" para hoy porque está en mantenimiento. Selecciona mañana u otra fecha.</div>`;
+          return;
+        }
+        if (isNaN(guestsVal) || guestsVal < 1 || guestsVal > 25) {
+          alert1.innerHTML = `<div class="alert-box alert-amber">⚠️ Ingresa una cantidad válida de asistentes (entre 1 y 25 personas).</div>`;
+          document.getElementById('res-guests-input').focus();
+          return;
+        }
+      }
+
+      if (targetStep === 3) {
+        const fullName = document.getElementById('res-fullname').value.trim();
+        const dni = document.getElementById('res-dni').value.trim();
+        const phone = document.getElementById('res-phone').value.trim();
+        const email = document.getElementById('res-email').value.trim();
+        const alert2 = document.getElementById('res-step2-alert');
+
+        if (fullName.length < 4) {
+          alert2.innerHTML = `<div class="alert-box alert-amber">⚠️ Ingresa tu nombre completo y apellidos (ejemplo: María Fernanda Quispe Rojas).</div>`;
+          document.getElementById('res-fullname').focus();
+          return;
+        }
+        if (!/^\d{8,12}$/.test(dni)) {
+          alert2.innerHTML = `<div class="alert-box alert-amber">⚠️ El DNI o CE debe contener entre 8 y 12 dígitos numéricos (ejemplo: 72489103).</div>`;
+          document.getElementById('res-dni').focus();
+          return;
+        }
+        if (phone.replace(/\s+/g, '').length < 7) {
+          alert2.innerHTML = `<div class="alert-box alert-amber">⚠️ Ingresa un número de teléfono válido (ejemplo: 987 654 321).</div>`;
+          document.getElementById('res-phone').focus();
+          return;
+        }
+        if (!email.includes('@') || !email.includes('.')) {
+          alert2.innerHTML = `<div class="alert-box alert-amber">⚠️ Ingresa un correo electrónico válido (ejemplo: maria.quispe@correo.pe).</div>`;
+          document.getElementById('res-email').focus();
+          return;
+        }
+        alert2.innerHTML = '';
+      }
+
+      goToResStep(targetStep);
+    }
+
+    function populateReviewPreview() {
+      const spaceId = document.getElementById('res-space-select').value;
+      const space = SPACES.find(s => s.id === spaceId);
+      const dateVal = document.getElementById('res-date-input').value;
+      const slotVal = document.getElementById('res-slot-select').value;
+      const guestsVal = document.getElementById('res-guests-input').value || '1';
+
+      document.getElementById('prev-space-name').textContent = space ? space.name : '—';
+      document.getElementById('prev-space-addr').textContent = space ? `${space.district} (${space.address})` : '—';
+      document.getElementById('prev-date').textContent = dateVal;
+      document.getElementById('prev-slot').textContent = slotVal;
+      document.getElementById('prev-guests').textContent = `${guestsVal} persona(s)`;
+
+      document.getElementById('prev-fullname').textContent = document.getElementById('res-fullname').value.trim();
+      document.getElementById('prev-dni').textContent = document.getElementById('res-dni').value.trim();
+      document.getElementById('prev-phone').textContent = document.getElementById('res-phone').value.trim();
+      document.getElementById('prev-email').textContent = document.getElementById('res-email').value.trim();
+      document.getElementById('prev-notes').textContent = document.getElementById('res-notes').value.trim() || 'Visita recreativa general';
+    }
+
+    function confirmOfficialReservation() {
+      const spaceId = document.getElementById('res-space-select').value;
+      const space = SPACES.find(s => s.id === spaceId);
+      const dateVal = document.getElementById('res-date-input').value;
+      const slotVal = document.getElementById('res-slot-select').value;
+      const guestsVal = document.getElementById('res-guests-input').value || '1';
+      const fullName = document.getElementById('res-fullname').value.trim();
+      const dni = document.getElementById('res-dni').value.trim();
+      const phone = document.getElementById('res-phone').value.trim();
+      const email = document.getElementById('res-email').value.trim();
+      const notes = document.getElementById('res-notes').value.trim() || 'Visita recreativa general';
+
+      const code = `ECO-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+      const nowStr = new Date().toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' });
+
+      document.getElementById('receipt-code').textContent = code;
+      document.getElementById('rec-space').textContent = space.name;
+      document.getElementById('rec-category').textContent = space.category;
+      document.getElementById('rec-address').textContent = `${space.address} (${space.district})`;
+      document.getElementById('rec-date').textContent = dateVal;
+      document.getElementById('rec-slot').textContent = slotVal;
+      document.getElementById('rec-guests').textContent = `${guestsVal} persona(s)`;
+
+      document.getElementById('rec-fullname').textContent = fullName;
+      document.getElementById('rec-dni').textContent = dni;
+      document.getElementById('rec-phone').textContent = phone;
+      document.getElementById('rec-email').textContent = email;
+      document.getElementById('rec-notes').textContent = notes;
+      document.getElementById('rec-timestamp').textContent = nowStr;
+
+      document.getElementById('reservation-form-card').style.display = 'none';
+      document.getElementById('confirmation-receipt-card').classList.add('visible');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`¡Reserva ${code} confirmada para ${space.name}!`);
+    }
+
+    function startNewReservation() {
+      document.getElementById('confirmation-receipt-card').classList.remove('visible');
+      document.getElementById('reservation-form-card').style.display = 'block';
+      document.querySelectorAll('.res-input').forEach(el => el.classList.remove('voice-filled'));
+      goToResStep(1);
+    }
+
+    function copyReceiptSummary() {
+      const code = document.getElementById('receipt-code').textContent;
+      const space = document.getElementById('rec-space').textContent;
+      const date = document.getElementById('rec-date').textContent;
+      const slot = document.getElementById('rec-slot').textContent;
+      const person = document.getElementById('rec-fullname').textContent;
+      const dni = document.getElementById('rec-dni').textContent;
+
+      const summaryText = `COMPROBANTE ECOVECINO (${code})\nTitular: ${person} (DNI: ${dni})\nLugar: ${space}\nFecha y Horario: ${date} | ${slot}`;
+      const temp = document.createElement('textarea');
+      temp.value = summaryText;
+      document.body.appendChild(temp);
+      temp.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(temp);
+      showToast('Resumen de reserva copiado al portapapeles.');
+    }
+
+    // -----------------------------------------------------------------------
+    // DICTADO POR VOZ EN ESPAÑOL (WEB SPEECH API + SIMULADOR)
+    // -----------------------------------------------------------------------
+    function toggleVoiceDictation() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const transcriptBox = document.getElementById('voice-transcript-box');
+
+      if (!SpeechRecognition) {
+        transcriptBox.innerHTML = `<strong>Aviso del navegador:</strong> El reconocimiento de voz nativo no está disponible en este entorno. Usa el botón <strong>"Simular dictado de ejemplo"</strong> para probar el autocompletado inteligente.`;
+        showToast('Usa "Simular dictado de ejemplo" en este navegador.');
+        return;
+      }
+
+      if (isRecordingVoice && speechRecognitionInstance) {
+        speechRecognitionInstance.stop();
+        return;
+      }
+
+      speechRecognitionInstance = new SpeechRecognition();
+      speechRecognitionInstance.lang = 'es-PE';
+      speechRecognitionInstance.interimResults = true;
+      speechRecognitionInstance.continuous = false;
+
+      speechRecognitionInstance.onstart = () => {
+        isRecordingVoice = true;
+        document.getElementById('voice-mic-circle').classList.add('recording');
+        document.getElementById('btn-start-voice').classList.add('recording');
+        document.getElementById('btn-voice-label').textContent = 'Escuchando... (Detener)';
+        transcriptBox.innerHTML = `<strong>🎙️ Escuchando ahora:</strong> Habla claramente indicando tu nombre, DNI, teléfono, espacio y fecha...`;
+      };
+
+      speechRecognitionInstance.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        transcriptBox.innerHTML = `<strong>Texto detectado:</strong> "${escapeHtml(transcript)}"`;
+        if (event.results[event.results.length - 1].isFinal) {
+          applyVoiceTranscriptToForm(transcript);
+        }
+      };
+
+      speechRecognitionInstance.onerror = () => {
+        transcriptBox.innerHTML = `<strong>No se pudo acceder al micrófono:</strong> Verifica los permisos o haz clic en <strong>"Simular dictado de ejemplo"</strong>.`;
+      };
+
+      speechRecognitionInstance.onend = () => {
+        isRecordingVoice = false;
+        document.getElementById('voice-mic-circle').classList.remove('recording');
+        document.getElementById('btn-start-voice').classList.remove('recording');
+        document.getElementById('btn-voice-label').textContent = 'Dictar datos por voz';
+      };
+
+      speechRecognitionInstance.start();
+    }
+
+    function simulateVoiceDictation() {
+      const sampleSpeech = 'Soy María Fernanda Quispe, DNI 72489103, teléfono 987654321, correo maria.quispe@correo.pe, quiero reservar Parque El Olivar para mañana en la mañana con 4 personas para caminata tranquila';
+      document.getElementById('voice-transcript-box').innerHTML = `<strong>🎙️ Dictado simulado procesado:</strong> "${sampleSpeech}"`;
+      applyVoiceTranscriptToForm(sampleSpeech);
+    }
+
+    function applyVoiceTranscriptToForm(rawText) {
+      const text = rawText.toLowerCase();
+      let detectedCount = 0;
+
+      // 1. Detectar Espacio Público
+      const matchedSpace = SPACES.find(s =>
+        text.includes(s.name.toLowerCase()) ||
+        (text.includes('huiracocha') && s.id === 'pz-huiracocha') ||
+        (text.includes('olivar') && s.id === 'pz-el-olivar') ||
+        (text.includes('miraflores') && s.id === 'ed-bonilla-miraflores') ||
+        (text.includes('san borja') && s.id === 'ed-polideportivo-san-borja') ||
+        (text.includes('arequipa') && s.id === 'rc-ciclovia-arequipa') ||
+        (text.includes('costa verde') && s.id === 'rc-ciclovia-costa-verde') ||
+        (text.includes('barranco') && s.id === 'av-biohuerto-barranco') ||
+        (text.includes('jesús maría') && s.id === 'av-jardin-jesus-maria')
+      );
+      if (matchedSpace) {
+        const sel = document.getElementById('res-space-select');
+        sel.value = matchedSpace.id;
+        sel.classList.add('voice-filled');
+        onResSpaceChange();
+        detectedCount++;
+      }
+
+      // 2. Detectar Fecha ("mañana", "pasado mañana" o fecha ISO)
+      const dateInput = document.getElementById('res-date-input');
+      if (text.includes('pasado mañana')) {
+        const d = new Date();
+        d.setDate(d.getDate() + 2);
+        dateInput.value = d.toISOString().split('T')[0];
+        dateInput.classList.add('voice-filled');
+        onResSpaceChange();
+        detectedCount++;
+      } else if (text.includes('mañana')) {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
+        dateInput.value = d.toISOString().split('T')[0];
+        dateInput.classList.add('voice-filled');
+        onResSpaceChange();
+        detectedCount++;
+      }
+
+      // 3. Detectar Turno Horario
+      const slotSelect = document.getElementById('res-slot-select');
+      if (text.includes('tarde')) {
+        slotSelect.value = '03:00 PM - 05:00 PM';
+        slotSelect.classList.add('voice-filled');
+        detectedCount++;
+      } else if (text.includes('noche') || text.includes('vespertino')) {
+        slotSelect.value = '05:30 PM - 07:30 PM';
+        slotSelect.classList.add('voice-filled');
+        detectedCount++;
+      } else if (text.includes('en la mañana') || text.includes('temprano')) {
+        slotSelect.value = '07:00 AM - 09:00 AM';
+        slotSelect.classList.add('voice-filled');
+        detectedCount++;
+      }
+
+      // 4. Detectar Número de Personas
+      const guestsMatch = text.match(/(\d+)\s*(personas|amigos|familiares|asistentes)/);
+      if (guestsMatch) {
+        const gInput = document.getElementById('res-guests-input');
+        gInput.value = Math.min(25, Math.max(1, parseInt(guestsMatch[1], 10)));
+        gInput.classList.add('voice-filled');
+        detectedCount++;
+      }
+
+      // 5. Detectar Nombre ("soy ..." o "me llamo ...")
+      const nameMatch = rawText.match(/(?:soy|me llamo|mi nombre es)\s+([A-ZÁÉÍÓÚÑa-záéíóúñ\s]{4,40}?)(?:,|\.|dni|teléfono|celular|quiero|para|$)/i);
+      if (nameMatch && nameMatch[1]) {
+        const nInput = document.getElementById('res-fullname');
+        nInput.value = nameMatch[1].trim();
+        nInput.classList.add('voice-filled');
+        detectedCount++;
+      }
+
+      // 6. Detectar DNI (8 dígitos)
+      const dniMatch = rawText.replace(/\s+/g, '').match(/(?:dni|documento)(\d{8,12})/i) || rawText.match(/\b(\d{8})\b/);
+      if (dniMatch && dniMatch[1]) {
+        const dInput = document.getElementById('res-dni');
+        dInput.value = dniMatch[1];
+        dInput.classList.add('voice-filled');
+        detectedCount++;
+      }
+
+      // 7. Detectar Teléfono (9 dígitos empezando por 9)
+      const phoneMatch = rawText.replace(/\s+/g, '').match(/(9\d{8})/);
+      if (phoneMatch && phoneMatch[1]) {
+        const pInput = document.getElementById('res-phone');
+        pInput.value = phoneMatch[1];
+        pInput.classList.add('voice-filled');
+        detectedCount++;
+      }
+
+      // 8. Detectar Correo
+      const emailMatch = rawText.match(/([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9._-]+)/);
+      if (emailMatch && emailMatch[1]) {
+        const eInput = document.getElementById('res-email');
+        eInput.value = emailMatch[1];
+        eInput.classList.add('voice-filled');
+        detectedCount++;
+      }
+
+      // 9. Detectar Actividad
+      const actMatch = rawText.match(/para\s+(caminata[^,.]*|partido[^,.]*|correr[^,.]*|bicicleta[^,.]*|leer[^,.]*)/i);
+      if (actMatch && actMatch[1]) {
+        const notesInput = document.getElementById('res-notes');
+        notesInput.value = actMatch[1].trim();
+        notesInput.classList.add('voice-filled');
+      }
+
+      showToast(`Se autocompletaron ${detectedCount} campos mediante voz. Revisa las secciones 1, 2 y 3.`);
+    }
+
+    // -----------------------------------------------------------------------
+    // FILTRADO Y BÚSQUEDA
+    // -----------------------------------------------------------------------
+    function selectCategory(cat) {
+      state.category = cat;
+      state.aiRecommendedIds = null;
+      document.getElementById('ai-result-box').classList.remove('visible');
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.category === cat);
+      });
+      renderCatalog();
+    }
+
+    function handleSearchInput() {
+      const val = document.getElementById('search-input').value;
+      state.searchQuery = val.trim().toLowerCase();
+      document.getElementById('clear-search-btn').classList.toggle('visible', val.length > 0);
+      renderCatalog();
+    }
+
+    function clearSearchInput() {
+      document.getElementById('search-input').value = '';
+      state.searchQuery = '';
+      document.getElementById('clear-search-btn').classList.remove('visible');
+      renderCatalog();
+    }
+
+    function toggleOpenNowFilter() {
+      state.openNowOnly = !state.openNowOnly;
+      document.getElementById('open-now-btn').classList.toggle('active', state.openNowOnly);
+      renderCatalog();
+    }
+
+    function resetAllFilters() {
+      state.category = 'Todos';
+      state.searchQuery = '';
+      state.openNowOnly = false;
+      state.aiRecommendedIds = null;
+
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search-btn').classList.remove('visible');
+      document.getElementById('open-now-btn').classList.remove('active');
+      document.getElementById('ai-query-input').value = '';
+      document.getElementById('ai-result-box').classList.remove('visible');
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.category === 'Todos');
+      });
+
+      renderCatalog();
+      scrollToExplorer();
+    }
+
+    function scrollToExplorer() {
+      document.getElementById('explorer-anchor').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // -----------------------------------------------------------------------
+    // MOTOR INTELIGENTE: ASISTENTE VECINAL IA
+    // -----------------------------------------------------------------------
+    function useAiChip(phrase) {
+      document.getElementById('ai-query-input').value = phrase;
+      runAiRecommender();
+    }
+
+    function runAiRecommender() {
+      const rawQuery = document.getElementById('ai-query-input').value.trim();
+      if (!rawQuery) {
+        showToast('Escribe qué actividad planeas realizar para recomendarte un espacio.');
+        return;
+      }
+
+      const btn = document.getElementById('ai-submit-btn');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = 'Analizando aforo y reglas...';
+
+      // Breve retroalimentación visual del estado del sistema (Principio UX #3)
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        processAiRecommendations(rawQuery);
+      }, 320);
+    }
+
+    function processAiRecommendations(rawQuery) {
+      const normalized = rawQuery.toLowerCase();
+      const tokens = normalized.split(/[\s,.;:!?]+/).filter(t => t.length > 2);
+
+      const scoredSpaces = SPACES.map(space => {
+        let score = 0;
+        const matchedKeywords = [];
+        const fullText = `${space.name} ${space.category} ${space.district} ${space.keywords.join(' ')}`.toLowerCase();
+
+        tokens.forEach(token => {
+          space.keywords.forEach(kw => {
+            if (kw.includes(token) || token.includes(kw)) {
+              score += 4;
+              if (!matchedKeywords.includes(kw)) matchedKeywords.push(kw);
+            }
+          });
+          if (fullText.includes(token)) {
+            score += 2;
+          }
+        });
+
+        // Penalización si está en mantenimiento (Prevención de errores)
+        if (space.statusType === 'maint') score -= 5;
+        if (space.statusType === 'open') score += 2;
+
+        return { space, score, matchedKeywords };
+      })
+      .filter(item => item.score > 2)
+      .sort((a, b) => b.score - a.score);
+
+      const resultBox = document.getElementById('ai-result-box');
+      const explanationEl = document.getElementById('ai-explanation-text');
+      const recListEl = document.getElementById('ai-rec-list');
+
+      resultBox.classList.add('visible');
+      recListEl.innerHTML = '';
+
+      if (scoredSpaces.length === 0) {
+        state.aiRecommendedIds = null;
+        explanationEl.innerHTML = `No hallamos coincidencias exactas para <strong>"${escapeHtml(rawQuery)}"</strong>, pero aquí tienes los espacios abiertos con menor aforo ahora mismo:`;
+        renderCatalog();
+        return;
+      }
+
+      const top3 = scoredSpaces.slice(0, 3);
+      state.aiRecommendedIds = top3.map(item => item.space.id);
+
+      explanationEl.innerHTML = `Encontramos <strong>${top3.length} opciones ideales</strong> para <em>"${escapeHtml(rawQuery)}"</em>, priorizando disponibilidad en tiempo real y compatibilidad de actividades:`;
+
+      top3.forEach(({ space, matchedKeywords }) => {
+        const occPct = Math.round((space.occupancy / space.capacity) * 100);
+        const reason = matchedKeywords.length > 0
+          ? `Coincide con: ${matchedKeywords.slice(0, 3).join(', ')} · Aforo ${occPct}%`
+          : `Estado ${space.status} · Aforo ${occPct}%`;
+
+        const card = document.createElement('div');
+        card.className = 'ai-rec-card';
+        card.innerHTML = `
+          <div>
+            <strong>${space.name}</strong>
+            <span class="ai-rec-reason">${reason}</span>
+          </div>
+          <button class="ai-rec-action" onclick="openSpaceModal('${space.id}', 'antes')">Ver ficha y planificar →</button>
+        `;
+        recListEl.appendChild(card);
+      });
+
+      renderCatalog();
+    }
+
+    function clearAiRecommendation() {
+      state.aiRecommendedIds = null;
+      document.getElementById('ai-query-input').value = '';
+      document.getElementById('ai-result-box').classList.remove('visible');
+      renderCatalog();
+    }
+
+    // -----------------------------------------------------------------------
+    // RENDERIZADO DEL CATÁLOGO DE ESPACIOS
+    // -----------------------------------------------------------------------
+    function renderCatalog() {
+      const grid = document.getElementById('spaces-grid');
+
+      const filtered = SPACES.filter(space => {
+        if (state.aiRecommendedIds && !state.aiRecommendedIds.includes(space.id)) return false;
+        if (state.category !== 'Todos' && space.category !== state.category) return false;
+        if (state.openNowOnly && space.statusType === 'maint') return false;
+        if (state.searchQuery) {
+          const haystack = `${space.name} ${space.district} ${space.category} ${space.keywords.join(' ')}`.toLowerCase();
+          if (!haystack.includes(state.searchQuery)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('catalog-count').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column:1/-1; background:var(--bg-surface); border:1.5px dashed var(--border-light); border-radius:var(--radius-lg); padding:40px 20px; text-align:center;">
+            <strong style="font-size:16px; display:block; margin-bottom:6px;">No encontramos espacios con esos filtros</strong>
+            <p style="font-size:13px; color:var(--ink-muted); margin-bottom:16px;">Prueba con otra palabra clave o restablece los filtros activos.</p>
+            <button class="btn-primary-green" onclick="resetAllFilters()">Ver todos los espacios públicos</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(space => {
+        const occPct = Math.min(100, Math.round((space.occupancy / space.capacity) * 100));
+        let statusClass = 'status-open';
+        let barClass = '';
+        if (space.statusType === 'high') {
+          statusClass = 'status-high';
+          barClass = 'amber';
+        } else if (space.statusType === 'maint') {
+          statusClass = 'status-maint';
+          barClass = 'red';
+        }
+
+        return `
+          <article class="space-card">
+            <div>
+              <div class="card-media">
+                <img src="${space.image}" alt="${space.name}" onerror="this.onerror=null; this.src='${FALLBACK_SVG}'" />
+                <span class="card-cat-badge">${space.category}</span>
+                <span class="card-status-badge ${statusClass}">● ${space.status}</span>
+                <div class="verified-strip">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                  Verificado · ${space.lastUpdated}
+                </div>
+              </div>
+
+              <div class="card-body">
+                <div class="card-district">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  ${space.district} · a ${space.distance}
+                </div>
+                <h3 class="card-title">${space.name}</h3>
+                <div class="card-meta-row">
+                  <span class="card-meta-item">🕒 ${space.hours}</span>
+                </div>
+
+                <div class="occupancy-box">
+                  <div class="occupancy-labels">
+                    <span>Aforo actual: ${space.occupancy}/${space.capacity}</span>
+                    <span>${occPct}%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill ${barClass}" style="width:${occPct}%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <button class="btn-card-secondary" onclick="openSpaceModal('${space.id}', 'durante')">Aforo y Reglas</button>
+              <button class="btn-card-primary" onclick="switchMainView('reservar', '${space.id}')">Reservar ahora</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // MODAL DE EXPERIENCIA ANTES / DURANTE / DESPUÉS
+    // -----------------------------------------------------------------------
+    function openSpaceModal(spaceId, defaultTab = 'antes') {
+      const space = SPACES.find(s => s.id === spaceId);
+      if (!space) return;
+
+      state.activeModalSpaceId = spaceId;
+
+      const heroImg = document.getElementById('modal-hero-img');
+      heroImg.src = space.image;
+      heroImg.alt = space.name;
+      heroImg.onerror = () => { heroImg.src = FALLBACK_SVG; };
+
+      document.getElementById('modal-space-title').textContent = space.name;
+      document.getElementById('modal-hero-sub').innerHTML = `
+        <span>📍 ${space.address}</span>
+        <span>🕒 ${space.hours}</span>
+        <span>✓ ${space.lastUpdated}</span>
+      `;
+
+      let badgeStyle = 'background:var(--green-forest); color:#fff;';
+      if (space.statusType === 'high') badgeStyle = 'background:#F59E0B; color:#0F172A;';
+      if (space.statusType === 'maint') badgeStyle = 'background:#DC2626; color:#fff;';
+
+      document.getElementById('modal-hero-badges').innerHTML = `
+        <span style="background:rgba(255,255,255,0.18); padding:4px 10px; border-radius:6px; font-size:11px; font-weight:700;">${space.category}</span>
+        <span style="${badgeStyle} padding:4px 10px; border-radius:6px; font-size:11px; font-weight:800;">● ${space.status}</span>
+      `;
+
+      // Alerta preventiva según estado
+      const warnContainer = document.getElementById('modal-status-warning');
+      if (space.statusType === 'maint') {
+        warnContainer.innerHTML = `<div class="alert-box alert-red">⚠️ <strong>Aviso de Prevención:</strong> Este espacio se encuentra cerrado hoy por mantenimiento. Puedes planificar tu visita para fechas posteriores.</div>`;
+      } else if (space.statusType === 'high') {
+        warnContainer.innerHTML = `<div class="alert-box alert-amber">⚠️ <strong>Aforo Alto:</strong> Este espacio supera el 80% de ocupación. Te recomendamos reservar un turno horario antes de asistir.</div>`;
+      } else {
+        warnContainer.innerHTML = '';
+      }
+
+      // Pestaña 1: Antes
+      document.getElementById('modal-req-list').innerHTML = space.requirements.map(r => `<li><strong style="color:var(--green-forest);">✓</strong> <span>${r}</span></li>`).join('');
+      document.getElementById('modal-proh-list').innerHTML = space.prohibited.map(p => `<li><strong style="color:var(--red-text);">✕</strong> <span>${p}</span></li>`).join('');
+      document.getElementById('modal-directions').textContent = space.directions;
+      document.getElementById('visit-form-feedback').innerHTML = '';
+
+      // Pestaña 2: Durante
+      const occPct = Math.min(100, Math.round((space.occupancy / space.capacity) * 100));
+      document.getElementById('modal-live-occ-label').textContent = `${space.occupancy} de ${space.capacity} personas (${occPct}%)`;
+      const occBar = document.getElementById('modal-live-occ-bar');
+      occBar.style.width = `${occPct}%`;
+      occBar.className = `progress-fill ${space.statusType === 'high' ? 'amber' : space.statusType === 'maint' ? 'red' : ''}`;
+      document.getElementById('modal-last-sync').textContent = `Última sincronización verificada: ${space.lastUpdated}`;
+
+      document.getElementById('modal-services-grid').innerHTML = space.services.map(srv => `
+        <div class="service-tile">
+          <div style="font-size:18px;">🛡️</div>
+          <div class="srv-name">${srv.name}</div>
+          <div class="srv-state">${srv.state}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('modal-map-coords').textContent = `${space.address} · Acceso principal señalizado`;
+
+      // Pestaña 3: Después
+      renderSpaceReviews(space);
+
+      switchModalTab(defaultTab);
+      document.getElementById('space-modal').classList.add('open');
+    }
+
+    function closeSpaceModal() {
+      document.getElementById('space-modal').classList.remove('open');
+    }
+
+    function switchModalTab(tabName) {
+      document.querySelectorAll('.modal-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-pane').forEach(pane => {
+        pane.classList.toggle('active', pane.id === `pane-${tabName}`);
+      });
+    }
+
+    function submitVisitPlan() {
+      const space = SPACES.find(s => s.id === state.activeModalSpaceId);
+      const dateVal = document.getElementById('visit-date').value;
+      const slotVal = document.getElementById('visit-slot').value;
+      const nameVal = document.getElementById('visit-name').value.trim();
+      const feedbackEl = document.getElementById('visit-form-feedback');
+
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      if (!dateVal || dateVal < todayStr) {
+        feedbackEl.innerHTML = `<div class="alert-box alert-red">⚠️ Selecciona una fecha válida (hoy o posterior).</div>`;
+        return;
+      }
+      if (space.statusType === 'maint' && dateVal === todayStr) {
+        feedbackEl.innerHTML = `<div class="alert-box alert-red">⚠️ El espacio está en mantenimiento hoy. Elige mañana u otra fecha disponible.</div>`;
+        return;
+      }
+      if (nameVal.length < 3) {
+        feedbackEl.innerHTML = `<div class="alert-box alert-amber">⚠️ Ingresa tu nombre completo para generar el pase vecinal.</div>`;
+        return;
+      }
+
+      const code = `ECO-${Math.floor(1000 + Math.random() * 9000)}`;
+      feedbackEl.innerHTML = `
+        <div class="alert-box alert-green">
+          ✅ <strong>Visita registrada (${code}):</strong> ${escapeHtml(nameVal)} · ${dateVal} (${slotVal}) en <strong>${space.name}</strong>.
+        </div>
+      `;
+      showToast(`Pase vecinal ${code} confirmado para ${space.name}.`);
+    }
+
+    function shareCurrentSpace() {
+      const space = SPACES.find(s => s.id === state.activeModalSpaceId);
+      if (!space) return;
+      const text = `EcoVecino — ${space.name} (${space.district}) | Estado: ${space.status} | Aforo: ${space.occupancy}/${space.capacity} | Dirección: ${space.address}`;
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(temp);
+      showToast(`Ficha de "${space.name}" copiada para compartir.`);
+    }
+
+    // -----------------------------------------------------------------------
+    // RESEÑAS Y REPORTE POST-VISITA (DESPUÉS)
+    // -----------------------------------------------------------------------
+    function setRating(val) {
+      state.selectedRating = val;
+      document.querySelectorAll('#modal-star-row .star-btn').forEach((btn, idx) => {
+        btn.classList.toggle('selected', idx < val);
+      });
+    }
+
+    function submitPostVisitReport() {
+      const space = SPACES.find(s => s.id === state.activeModalSpaceId);
+      const type = document.getElementById('report-type').value;
+      const comment = document.getElementById('report-comment').value.trim();
+
+      if (!comment) {
+        showToast('Escribe un breve comentario o detalle del reporte ciudadano.');
+        return;
+      }
+
+      space.reviews.unshift({
+        author: 'Vecino Verificado',
+        date: 'Ahora mismo',
+        rating: state.selectedRating,
+        text: `[${type}] ${comment}`
+      });
+
+      document.getElementById('report-comment').value = '';
+      renderSpaceReviews(space);
+      showToast(`Reporte enviado (${type}). ¡Gracias por cuidar tu comunidad!`);
+    }
+
+    function renderSpaceReviews(space) {
+      const listEl = document.getElementById('modal-reviews-list');
+      listEl.innerHTML = space.reviews.map(rev => `
+        <div class="review-item">
+          <div class="review-header">
+            <span>${escapeHtml(rev.author)} · <span style="color:#F59E0B;">${'★'.repeat(rev.rating)}</span></span>
+            <span style="color:var(--ink-muted); font-weight:500;">${rev.date}</span>
+          </div>
+          <p style="color:var(--ink-body);">${escapeHtml(rev.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // MODAL DE AYUDA Y TOAST
+    // -----------------------------------------------------------------------
+    function openHelpModal() {
+      document.getElementById('help-modal').classList.add('open');
+    }
+
+    function closeHelpModal() {
+      document.getElementById('help-modal').classList.remove('open');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = message;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+  </script>
+</body>
+</html>
