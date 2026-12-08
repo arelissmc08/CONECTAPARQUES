@@ -1516,7 +1516,32 @@
     }
 
     .reservation-section-wrap {
-      padding: 32px 0 64px;
+      padding: 28px 0 68px;
+      background-color: var(--bg-surface);
+      min-height: calc(100vh - 110px);
+    }
+
+    .screen-indicator-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      margin-bottom: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-body);
+    }
+
+    .reservation-layout-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      align-items: start;
     }
 
     .reservation-shell {
@@ -1525,6 +1550,67 @@
       border-radius: var(--radius-xl);
       padding: 28px;
       box-shadow: var(--shadow-md);
+    }
+
+    .live-summary-sidebar {
+      position: sticky;
+      top: 90px;
+      background-color: #FFFFFF;
+      border: 2px solid var(--ink-black);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .live-summary-sidebar h3 {
+      font-size: 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-black);
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--border-light);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .live-badge {
+      background-color: var(--green-soft);
+      color: var(--green-forest);
+      border: 1px solid var(--green-border);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .sidebar-item {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border-light);
+    }
+
+    .sidebar-item:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .sidebar-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .sidebar-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-black);
+      margin-top: 2px;
+      word-break: break-word;
     }
 
     /* Asistente de Dictado por Voz */
@@ -1752,6 +1838,12 @@
     .res-input.voice-filled {
       border-color: var(--green-forest);
       background-color: var(--green-soft);
+      animation: voiceFlash 0.9s ease;
+    }
+
+    @keyframes voiceFlash {
+      0% { background-color: #BBF7D0; }
+      100% { background-color: #ECFDF5; }
     }
 
     .field-hint {
@@ -1845,9 +1937,24 @@
       margin-bottom: 22px;
     }
 
+    .receipt-qr-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #FFFFFF;
+      border: 2px solid var(--ink-black);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
     /* =========================================================================
        RESPONSIVE DESIGN (MÓVIL Y TABLET)
        ========================================================================= */
+    @media (max-width: 980px) {
+      .reservation-layout-grid { grid-template-columns: 1fr; }
+      .live-summary-sidebar { position: static; }
+    }
+
     @media (max-width: 900px) {
       .nav-switcher { width: 100%; justify-content: center; }
       .header-inner { height: auto; padding: 12px 0; flex-wrap: wrap; }
@@ -1861,12 +1968,12 @@
       .footer-grid { grid-template-columns: 1fr; }
     }
 
-    @media (max-width: 600px) {
-      .explorer-box { padding: 18px; }
-      .search-controls { grid-template-columns: 1fr; }
-      .ai-input-row { flex-direction: column; }
-      .modal-tab-btn { font-size: 11px; padding: 12px 6px; }
-      .modal-tab-content { padding: 18px; }
+    @media print {
+      .authority-bar, .main-header, .screen-indicator-bar, .live-summary-sidebar, .site-footer, .no-print {
+        display: none !important;
+      }
+      .reservation-section-wrap { padding: 0; background: #FFFFFF; }
+      .confirmation-receipt { border: 1.5px solid #000; box-shadow: none; }
     }
   </style>
 </head>
@@ -1913,13 +2020,13 @@
       </button>
 
       <nav class="nav-switcher" aria-label="Menú principal de navegación">
-        <button id="menu-btn-explorar" class="nav-tab-btn active" onclick="switchMainView('explorar')">
+        <button id="menu-btn-explorar" class="nav-tab-btn" onclick="switchMainView('explorar')">
           <span class="nav-badge">1</span>
-          Explorar y Asistente IA
+          Explorar Espacios
         </button>
-        <button id="menu-btn-reservar" class="nav-tab-btn" onclick="switchMainView('reservar')">
+        <button id="menu-btn-reservar" class="nav-tab-btn active" onclick="switchMainView('reservar')">
           <span class="nav-badge">2</span>
-          Reservar Espacio (Voz o Formulario)
+          Reservar Espacio (Voz / Formulario)
         </button>
       </nav>
 
@@ -1936,7 +2043,7 @@
        3. VISTA 1: EXPLORADOR + ASISTENTE DE IA
        ======================================================================= -->
   <main>
-    <div id="view-explorar" class="main-view active">
+    <div id="view-explorar" class="main-view">
     <section class="hero-section" id="explorer-anchor">
       <div class="container">
 
@@ -2080,221 +2187,288 @@
     </div>
 
     <!-- =======================================================================
-         4. VISTA 2: RESERVA DE ESPACIOS POR SECCIONES Y DICTADO POR VOZ
+         4. VISTA 2: PANTALLA DEDICADA DE RESERVA POR SECCIONES Y DICTADO POR VOZ
          ======================================================================= -->
-    <div id="view-reservar" class="main-view">
+    <div id="view-reservar" class="main-view active">
       <section class="reservation-section-wrap">
         <div class="container">
-          <div class="reservation-shell" id="reservation-form-card">
-            <div class="hero-header">
-              <span class="hero-eyebrow">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                Sistema Oficial de Reservas Ciudadanas
-              </span>
-              <h1 class="hero-title">Reserva tu espacio público por secciones o mediante voz</h1>
-              <p class="hero-desc">
-                Completa los 3 pasos guiados o utiliza nuestro asistente de dictado por voz para autocompletar tus datos personales, lugar y fecha al instante.
-              </p>
+          <!-- Indicador de Pantalla Activa (Visibilidad del estado del sistema) -->
+          <div class="screen-indicator-bar no-print">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="background:var(--ink-black); color:#fff; padding:3px 9px; border-radius:6px; font-size:11px;">PANTALLA 2 DE 2</span>
+              <span>Módulo Dedicado de Reservas Ciudadanas · Parques, Ciclovías y Canchas</span>
             </div>
+            <button type="button" class="btn-outline-dark" style="padding:5px 12px;" onclick="switchMainView('explorar')">
+              ← Regresar a Pantalla 1: Explorar Espacios
+            </button>
+          </div>
 
-            <!-- ASISTENTE DE DICTADO POR VOZ -->
-            <div class="voice-panel">
-              <div class="voice-header">
-                <div class="voice-title-area">
-                  <div id="voice-mic-circle" class="mic-circle">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          <div class="reservation-layout-grid" id="reservation-workspace">
+            <div class="reservation-shell" id="reservation-form-card">
+              <div class="hero-header">
+                <span class="hero-eyebrow">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Pantalla 2 · Reserva de Espacios Públicos
+                </span>
+                <h1 class="hero-title">Reserva tu espacio público por secciones o mediante voz</h1>
+                <p class="hero-desc">
+                  Completa los 3 pasos guiados o utiliza nuestro asistente de dictado por voz para autocompletar tus datos personales, lugar y fecha al instante.
+                </p>
+              </div>
+
+              <!-- ASISTENTE DE DICTADO POR VOZ -->
+              <div class="voice-panel">
+                <div class="voice-header">
+                  <div class="voice-title-area">
+                    <div id="voice-mic-circle" class="mic-circle">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                    </div>
+                    <div>
+                      <h2 style="font-size:15px; font-weight:800; color:var(--ink-black);">Asistente de Reserva por Voz (Manos Libres)</h2>
+                      <p style="font-size:12px; color:var(--ink-body);">Di tu nombre, DNI, teléfono, correo, espacio y fecha. Ejemplo: <em>"Me llamo María Fernanda López Quispe, DNI 45892310, teléfono 987654321, correo maria.lopez@correo.pe, quiero reservar Parque El Olivar para mañana con 4 personas"</em>.</p>
+                    </div>
                   </div>
+
+                  <div class="voice-actions">
+                    <button type="button" id="btn-start-voice" class="btn-voice-record" onclick="toggleVoiceDictation()">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                      <span id="btn-voice-label">Dictar datos por voz</span>
+                    </button>
+                    <button type="button" class="btn-voice-demo" onclick="simulateVoiceDictation()">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                      Simular Dictado de Voz (Demo)
+                    </button>
+                  </div>
+                </div>
+
+                <div id="voice-transcript-box" class="voice-transcript-box">
+                  <strong>Estado del micrófono:</strong> Listo para escuchar. Presiona <em>"Dictar datos por voz"</em> o prueba con <em>"Simular Dictado de Voz (Demo)"</em>.
+                </div>
+              </div>
+
+              <!-- TRACKER DE PROGRESO DE 3 SECCIONES -->
+              <div class="res-stepper" role="tablist" aria-label="Pasos de reserva">
+                <button type="button" id="res-pill-1" class="res-step-pill active" onclick="goToResStep(1)">
+                  <span class="res-step-num">1</span>
                   <div>
-                    <h2 style="font-size:15px; font-weight:800; color:var(--ink-black);">Asistente de Dictado por Voz (Manos Libres)</h2>
-                    <p style="font-size:12px; color:var(--ink-body);">Di tu nombre, DNI, teléfono, espacio y fecha. Ejemplo: <em>"Soy Carlos Mendoza, DNI 45891234, teléfono 987654321, quiero reservar Parque El Olivar para mañana con 4 personas"</em>.</p>
+                    <div style="font-size:11px; font-weight:800; color:var(--green-forest); text-transform:uppercase;">Paso 1</div>
+                    <div style="font-size:13px; font-weight:800; color:var(--ink-black);">Espacio y Horario</div>
                   </div>
-                </div>
-
-                <div class="voice-actions">
-                  <button type="button" id="btn-start-voice" class="btn-voice-record" onclick="toggleVoiceDictation()">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-                    <span id="btn-voice-label">Dictar datos por voz</span>
-                  </button>
-                  <button type="button" class="btn-voice-demo" onclick="simulateVoiceDictation()">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    Simular dictado de ejemplo
-                  </button>
-                </div>
-              </div>
-
-              <div id="voice-transcript-box" class="voice-transcript-box">
-                <strong>Estado del micrófono:</strong> Listo para escuchar. Presiona <em>"Dictar datos por voz"</em> o prueba con <em>"Simular dictado de ejemplo"</em>.
-              </div>
-            </div>
-
-            <!-- TRACKER DE PROGRESO DE 3 SECCIONES -->
-            <div class="res-stepper" role="tablist" aria-label="Pasos de reserva">
-              <button type="button" id="res-pill-1" class="res-step-pill active" onclick="goToResStep(1)">
-                <span class="res-step-num">1</span>
-                <div>
-                  <div style="font-size:11px; font-weight:800; color:var(--green-forest); text-transform:uppercase;">Sección 1</div>
-                  <div style="font-size:13px; font-weight:800; color:var(--ink-black);">Lugar, Fecha y Turno</div>
-                </div>
-              </button>
-              <button type="button" id="res-pill-2" class="res-step-pill" onclick="goToResStep(2)">
-                <span class="res-step-num">2</span>
-                <div>
-                  <div style="font-size:11px; font-weight:800; color:var(--ink-muted); text-transform:uppercase;">Sección 2</div>
-                  <div style="font-size:13px; font-weight:800; color:var(--ink-black);">Datos del Vecino</div>
-                </div>
-              </button>
-              <button type="button" id="res-pill-3" class="res-step-pill" onclick="goToResStep(3)">
-                <span class="res-step-num">3</span>
-                <div>
-                  <div style="font-size:11px; font-weight:800; color:var(--ink-muted); text-transform:uppercase;">Sección 3</div>
-                  <div style="font-size:13px; font-weight:800; color:var(--ink-black);">Revisión y Confirmación</div>
-                </div>
-              </button>
-            </div>
-
-            <!-- SECCIÓN 1: SELECCIÓN DE ESPACIO, FECHA Y HORARIO -->
-            <div id="res-step-1" class="res-step-section active">
-              <h3 class="res-section-title">Paso 1 de 3: Selección del Espacio Público, Fecha y Horario</h3>
-              <p class="res-section-sub">Elige el espacio que deseas visitar y verifica que se encuentre operativo en la fecha seleccionada.</p>
-
-              <div id="res-step1-alert"></div>
-
-              <div class="res-form-grid">
-                <div class="res-field full-span">
-                  <label for="res-space-select">Espacio Público a Reservar *</label>
-                  <select id="res-space-select" class="res-input" onchange="onResSpaceChange()"></select>
-                  <span class="field-hint">Ejemplo: Selecciona "Parque Zonal Huiracocha — San Juan de Lurigancho (Abierto)".</span>
-                </div>
-
-                <div class="res-field">
-                  <label for="res-date-input">Fecha de la Visita *</label>
-                  <input type="date" id="res-date-input" class="res-input" onchange="onResSpaceChange()" />
-                  <span class="field-hint">Ejemplo: Selecciona hoy o una fecha futura en el calendario (DD/MM/AAAA).</span>
-                </div>
-
-                <div class="res-field">
-                  <label for="res-slot-select">Bloque Horario *</label>
-                  <select id="res-slot-select" class="res-input">
-                    <option value="07:00 AM - 09:00 AM">07:00 AM - 09:00 AM (Turno Matutino)</option>
-                    <option value="10:00 AM - 12:00 PM">10:00 AM - 12:00 PM (Media Mañana)</option>
-                    <option value="03:00 PM - 05:00 PM">03:00 PM - 05:00 PM (Turno Tarde)</option>
-                    <option value="05:30 PM - 07:30 PM">05:30 PM - 07:30 PM (Turno Vespertino)</option>
-                  </select>
-                  <span class="field-hint">Ejemplo: "07:00 AM - 09:00 AM" para actividades deportivas con menor radiación.</span>
-                </div>
-
-                <div class="res-field full-span">
-                  <label for="res-guests-input">Número de Asistentes (Incluyéndote) *</label>
-                  <input type="number" id="res-guests-input" class="res-input" min="1" max="25" placeholder="Ej. 4 (mínimo 1, máximo 25 personas por grupo)" />
-                  <span class="field-hint">Ejemplo: Escribe "4" si asistirás con 3 familiares o amigos.</span>
-                </div>
-              </div>
-
-              <div class="res-nav-footer">
-                <button type="button" class="btn-outline-dark" onclick="switchMainView('explorar')">← Volver al Explorador</button>
-                <button type="button" class="btn-primary-green" onclick="validateAndGoStep(2)">Continuar a Datos del Vecino →</button>
-              </div>
-            </div>
-
-            <!-- SECCIÓN 2: DATOS DE LA PERSONA SOLICITANTE -->
-            <div id="res-step-2" class="res-step-section">
-              <h3 class="res-section-title">Paso 2 de 3: Datos del Vecino Solicitante</h3>
-              <p class="res-section-sub">Ingresa tus datos de identificación para emitir tu pase de ingreso. Cada campo incluye un ejemplo del formato esperado.</p>
-
-              <div id="res-step2-alert"></div>
-
-              <div class="res-form-grid">
-                <div class="res-field">
-                  <label for="res-fullname">Nombre Completo y Apellidos *</label>
-                  <input type="text" id="res-fullname" class="res-input" placeholder="Ej. María Fernanda Quispe Rojas" />
-                  <span class="field-hint">Ingresa tus nombres y apellidos tal como figuran en tu documento de identidad.</span>
-                </div>
-
-                <div class="res-field">
-                  <label for="res-dni">Documento de Identidad (DNI / CE) *</label>
-                  <input type="text" id="res-dni" class="res-input" maxlength="12" placeholder="Ej. 72489103 (8 dígitos para DNI)" />
-                  <span class="field-hint">Solo números, entre 8 y 12 caracteres sin espacios ni guiones.</span>
-                </div>
-
-                <div class="res-field">
-                  <label for="res-phone">Teléfono Celular de Contacto *</label>
-                  <input type="tel" id="res-phone" class="res-input" placeholder="Ej. 987 654 321" />
-                  <span class="field-hint">Número móvil de 9 dígitos para recibir alertas de clima o mantenimiento.</span>
-                </div>
-
-                <div class="res-field">
-                  <label for="res-email">Correo Electrónico *</label>
-                  <input type="email" id="res-email" class="res-input" placeholder="Ej. maria.quispe@correo.pe" />
-                  <span class="field-hint">Te enviaremos una copia digital de tu comprobante de reserva.</span>
-                </div>
-
-                <div class="res-field full-span">
-                  <label for="res-notes">Actividad Principal o Requerimiento Especial (Opcional)</label>
-                  <input type="text" id="res-notes" class="res-input" placeholder="Ej. Caminata matutina con mascota con correa / Partido amistoso de fútbol 7" />
-                  <span class="field-hint">Indica si llevas bicicleta, mascota o necesitas acceso preferencial para silla de ruedas.</span>
-                </div>
-              </div>
-
-              <div class="res-nav-footer">
-                <button type="button" class="btn-outline-dark" onclick="goToResStep(1)">← Anterior: Lugar y Fecha</button>
-                <button type="button" class="btn-primary-green" onclick="validateAndGoStep(3)">Revisar Resumen Final →</button>
-              </div>
-            </div>
-
-            <!-- SECCIÓN 3: REVISIÓN Y CONFIRMACIÓN -->
-            <div id="res-step-3" class="res-step-section">
-              <h3 class="res-section-title">Paso 3 de 3: Revisión Final y Confirmación de Reserva</h3>
-              <p class="res-section-sub">Verifica que los datos del espacio, fecha y tus datos personales sean correctos antes de confirmar.</p>
-
-              <div id="res-step3-alert"></div>
-
-              <div class="summary-preview-grid">
-                <div class="summary-card-box">
-                  <h4>1. Lugar y Horario Seleccionado</h4>
-                  <div class="summary-row"><span>Espacio Público:</span><strong id="prev-space-name">—</strong></div>
-                  <div class="summary-row"><span>Distrito / Dirección:</span><strong id="prev-space-addr">—</strong></div>
-                  <div class="summary-row"><span>Fecha Programada:</span><strong id="prev-date">—</strong></div>
-                  <div class="summary-row"><span>Bloque Horario:</span><strong id="prev-slot">—</strong></div>
-                  <div class="summary-row"><span>Asistentes:</span><strong id="prev-guests">—</strong></div>
-                </div>
-
-                <div class="summary-card-box">
-                  <h4>2. Datos de la Persona Titular</h4>
-                  <div class="summary-row"><span>Nombre Completo:</span><strong id="prev-fullname">—</strong></div>
-                  <div class="summary-row"><span>DNI / CE:</span><strong id="prev-dni">—</strong></div>
-                  <div class="summary-row"><span>Teléfono:</span><strong id="prev-phone">—</strong></div>
-                  <div class="summary-row"><span>Correo Electrónico:</span><strong id="prev-email">—</strong></div>
-                  <div class="summary-row"><span>Actividad / Notas:</span><strong id="prev-notes">—</strong></div>
-                </div>
-              </div>
-
-              <div class="res-nav-footer">
-                <button type="button" class="btn-outline-dark" onclick="goToResStep(2)">← Editar Datos Personales</button>
-                <button type="button" class="btn-primary-green" onclick="confirmOfficialReservation()">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                  Confirmar Reserva Oficial
+                </button>
+                <button type="button" id="res-pill-2" class="res-step-pill" onclick="goToResStep(2)">
+                  <span class="res-step-num">2</span>
+                  <div>
+                    <div style="font-size:11px; font-weight:800; color:var(--ink-muted); text-transform:uppercase;">Paso 2</div>
+                    <div style="font-size:13px; font-weight:800; color:var(--ink-black);">Datos del Vecino</div>
+                  </div>
+                </button>
+                <button type="button" id="res-pill-3" class="res-step-pill" onclick="goToResStep(3)">
+                  <span class="res-step-num">3</span>
+                  <div>
+                    <div style="font-size:11px; font-weight:800; color:var(--ink-muted); text-transform:uppercase;">Paso 3</div>
+                    <div style="font-size:13px; font-weight:800; color:var(--ink-black);">Revisión y Confirmar</div>
+                  </div>
                 </button>
               </div>
+
+              <!-- SECCIÓN 1: SELECCIÓN DE ESPACIO, FECHA Y HORARIO -->
+              <div id="res-step-1" class="res-step-section active">
+                <h3 class="res-section-title">Paso 1 de 3: Selección del Espacio y Horario</h3>
+                <p class="res-section-sub">Elige el espacio público que deseas visitar y verifica su disponibilidad en la fecha elegida.</p>
+
+                <div id="res-step1-alert"></div>
+
+                <div class="res-form-grid">
+                  <div class="res-field full-span">
+                    <label for="res-space-select">Espacio Público a Reservar *</label>
+                    <select id="res-space-select" class="res-input" onchange="onResSpaceChange()"></select>
+                    <span class="field-hint">Ejemplo: Selecciona "Parque Zonal Huiracocha — San Juan de Lurigancho (Abierto)".</span>
+                  </div>
+
+                  <div class="res-field">
+                    <label for="res-date-input">Fecha de la Visita *</label>
+                    <input type="date" id="res-date-input" class="res-input" onchange="onResSpaceChange()" />
+                    <span class="field-hint">Ejemplo: Selecciona hoy o una fecha futura (DD/MM/AAAA).</span>
+                  </div>
+
+                  <div class="res-field">
+                    <label for="res-slot-select">Bloque Horario *</label>
+                    <select id="res-slot-select" class="res-input" onchange="updateLiveSidebar()">
+                      <option value="07:00 AM - 09:00 AM">07:00 AM - 09:00 AM (Turno Mañana)</option>
+                      <option value="10:00 AM - 12:00 PM">10:00 AM - 12:00 PM (Media Mañana)</option>
+                      <option value="03:00 PM - 05:00 PM">03:00 PM - 05:00 PM (Turno Tarde)</option>
+                      <option value="06:00 PM - 08:00 PM">06:00 PM - 08:00 PM (Turno Noche)</option>
+                    </select>
+                    <span class="field-hint">Ejemplo: "07:00 AM - 09:00 AM" para actividades deportivas matutinas.</span>
+                  </div>
+
+                  <div class="res-field full-span">
+                    <label for="res-guests-input">Número de Asistentes (Incluyéndote) *</label>
+                    <input type="number" id="res-guests-input" class="res-input" min="1" max="25" placeholder="Ej. 4 (mínimo 1, máximo 25 personas)" oninput="updateLiveSidebar()" />
+                    <span class="field-hint">Ejemplo: Escribe "4" si asistirás con 3 familiares o amigos.</span>
+                  </div>
+                </div>
+
+                <div class="res-nav-footer">
+                  <button type="button" class="btn-outline-dark" onclick="switchMainView('explorar')">← Volver al Explorador</button>
+                  <button type="button" class="btn-primary-green" onclick="validateAndGoStep(2)">Siguiente: Datos del Vecino →</button>
+                </div>
+              </div>
+
+              <!-- SECCIÓN 2: DATOS DE LA PERSONA SOLICITANTE -->
+              <div id="res-step-2" class="res-step-section">
+                <h3 class="res-section-title">Paso 2 de 3: Datos del Vecino Solicitante</h3>
+                <p class="res-section-sub">Ingresa tus datos de identificación para emitir tu pase de ingreso. Cada campo muestra un ejemplo claro del formato esperado.</p>
+
+                <div id="res-step2-alert"></div>
+
+                <div class="res-form-grid">
+                  <div class="res-field">
+                    <label for="res-fullname">Nombre Completo y Apellidos *</label>
+                    <input type="text" id="res-fullname" class="res-input" placeholder="Ej. María Fernanda López Quispe" oninput="updateLiveSidebar()" />
+                    <span class="field-hint">Formato: Nombres y dos apellidos tal como figuran en tu DNI.</span>
+                  </div>
+
+                  <div class="res-field">
+                    <label for="res-dni">Documento de Identidad (DNI) *</label>
+                    <input type="text" id="res-dni" class="res-input" maxlength="8" placeholder="Ej. 45892310 (8 dígitos)" oninput="updateLiveSidebar()" />
+                    <span class="field-hint">Formato: Exactamente 8 dígitos numéricos sin espacios ni guiones.</span>
+                  </div>
+
+                  <div class="res-field">
+                    <label for="res-email">Correo Electrónico *</label>
+                    <input type="email" id="res-email" class="res-input" placeholder="Ej. maria.lopez@correo.pe" oninput="updateLiveSidebar()" />
+                    <span class="field-hint">Formato: usuario@dominio.pe (recibirás tu comprobante digital).</span>
+                  </div>
+
+                  <div class="res-field">
+                    <label for="res-phone">Teléfono Celular *</label>
+                    <input type="tel" id="res-phone" class="res-input" placeholder="Ej. 987 654 321" oninput="updateLiveSidebar()" />
+                    <span class="field-hint">Formato: Número celular de 9 dígitos empezando con 9.</span>
+                  </div>
+
+                  <div class="res-field full-span">
+                    <label for="res-notes">Motivo o Actividad Principal (Opcional)</label>
+                    <input type="text" id="res-notes" class="res-input" placeholder="Ej. Entrenamiento familiar de fútbol o caminata matutina" oninput="updateLiveSidebar()" />
+                    <span class="field-hint">Ejemplo: Indica si llevarás bicicleta, mascota con correa o equipo deportivo.</span>
+                  </div>
+                </div>
+
+                <div class="res-nav-footer">
+                  <button type="button" class="btn-outline-dark" onclick="goToResStep(1)">← Anterior: Espacio y Horario</button>
+                  <button type="button" class="btn-primary-green" onclick="validateAndGoStep(3)">Siguiente: Revisión y Confirmación →</button>
+                </div>
+              </div>
+
+              <!-- SECCIÓN 3: REVISIÓN Y CONFIRMACIÓN -->
+              <div id="res-step-3" class="res-step-section">
+                <h3 class="res-section-title">Paso 3 de 3: Revisión Final y Confirmación</h3>
+                <p class="res-section-sub">Verifica que los datos del espacio, fecha y tus datos personales sean correctos antes de emitir tu reserva oficial.</p>
+
+                <div id="res-step3-alert"></div>
+
+                <div class="summary-preview-grid">
+                  <div class="summary-card-box">
+                    <h4>1. Lugar y Fecha Programada</h4>
+                    <div class="summary-row"><span>Espacio Público:</span><strong id="prev-space-name">—</strong></div>
+                    <div class="summary-row"><span>Distrito / Dirección:</span><strong id="prev-space-addr">—</strong></div>
+                    <div class="summary-row"><span>Fecha de Visita:</span><strong id="prev-date">—</strong></div>
+                    <div class="summary-row"><span>Bloque Horario:</span><strong id="prev-slot">—</strong></div>
+                    <div class="summary-row"><span>Asistentes:</span><strong id="prev-guests">—</strong></div>
+                  </div>
+
+                  <div class="summary-card-box">
+                    <h4>2. Datos del Vecino Solicitante</h4>
+                    <div class="summary-row"><span>Nombre Completo:</span><strong id="prev-fullname">—</strong></div>
+                    <div class="summary-row"><span>DNI:</span><strong id="prev-dni">—</strong></div>
+                    <div class="summary-row"><span>Teléfono:</span><strong id="prev-phone">—</strong></div>
+                    <div class="summary-row"><span>Correo Electrónico:</span><strong id="prev-email">—</strong></div>
+                    <div class="summary-row"><span>Motivo / Actividad:</span><strong id="prev-notes">—</strong></div>
+                  </div>
+                </div>
+
+                <div class="res-nav-footer">
+                  <button type="button" class="btn-outline-dark" onclick="goToResStep(2)">← Editar Datos del Vecino</button>
+                  <button type="button" class="btn-primary-green" onclick="confirmOfficialReservation()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    Confirmar Reserva Oficial
+                  </button>
+                </div>
+              </div>
             </div>
+
+            <!-- SIDEBAR: RESUMEN EN TIEMPO REAL -->
+            <aside class="live-summary-sidebar no-print" aria-label="Resumen en tiempo real">
+              <h3>
+                <span>Resumen en Tiempo Real</span>
+                <span class="live-badge">● EN VIVO</span>
+              </h3>
+              <div class="sidebar-item">
+                <div class="sidebar-label">Espacio Seleccionado</div>
+                <div class="sidebar-val" id="sb-space">Parque Zonal Huiracocha</div>
+              </div>
+              <div class="sidebar-item">
+                <div class="sidebar-label">Fecha y Turno</div>
+                <div class="sidebar-val" id="sb-datetime">Hoy · 07:00 AM - 09:00 AM</div>
+              </div>
+              <div class="sidebar-item">
+                <div class="sidebar-label">Asistentes</div>
+                <div class="sidebar-val" id="sb-guests">Por definir</div>
+              </div>
+              <div class="sidebar-item">
+                <div class="sidebar-label">Vecino Solicitante</div>
+                <div class="sidebar-val" id="sb-fullname">Pendiente de ingreso</div>
+              </div>
+              <div class="sidebar-item">
+                <div class="sidebar-label">DNI / Contacto</div>
+                <div class="sidebar-val" id="sb-contact">—</div>
+              </div>
+              <div style="margin-top:14px; background:var(--green-soft); border:1px solid var(--green-border); border-radius:10px; padding:10px; font-size:11px; color:var(--green-forest); font-weight:600;">
+                ✓ Todos los campos se sincronizan automáticamente al escribir o dictar por voz.
+              </div>
+            </aside>
           </div>
 
           <!-- COMPROBANTE OFICIAL DE CONFIRMACIÓN -->
           <div id="confirmation-receipt-card" class="confirmation-receipt">
             <div class="receipt-banner">
               <div style="display:flex; align-items:center; gap:14px;">
-                <div style="width:48px; height:48px; border-radius:14px; background:var(--green-forest); color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <div style="width:52px; height:52px; border-radius:14px; background:var(--green-forest); color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                 </div>
                 <div>
-                  <span style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--green-forest); letter-spacing:0.05em;">Reserva Confirmada y Verificada</span>
-                  <h2 style="font-size:22px; font-weight:900; color:var(--ink-black);">¡Tu reserva ha sido registrada con éxito!</h2>
-                  <p style="font-size:13px; color:var(--ink-body);">Presenta este código en el módulo de ingreso del espacio público.</p>
+                  <span style="display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; text-transform:uppercase; color:var(--green-forest); letter-spacing:0.05em;">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    Municipalidad Metropolitana — Sistema Vecinal Verificado
+                  </span>
+                  <h2 style="font-size:23px; font-weight:900; color:var(--ink-black);">¡Reserva Confirmada con Éxito!</h2>
+                  <p style="font-size:13px; color:var(--ink-body);">Muestra este comprobante digital o código QR al ingresar al espacio público.</p>
                 </div>
               </div>
 
-              <div style="background:#FFFFFF; border:2px solid var(--ink-black); border-radius:12px; padding:10px 16px; text-align:center;">
-                <div style="font-size:10px; font-weight:800; color:var(--ink-muted); text-transform:uppercase;">Código de Reserva</div>
-                <div id="receipt-code" style="font-size:18px; font-weight:900; color:var(--green-forest); letter-spacing:0.04em;">ECO-2026-0000</div>
+              <div class="receipt-qr-box">
+                <!-- Código QR SVG de Verificación -->
+                <svg width="58" height="58" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Código QR de verificación">
+                  <rect width="60" height="60" rx="6" fill="#FFFFFF"/>
+                  <rect x="4" y="4" width="18" height="18" stroke="#0F172A" stroke-width="4"/>
+                  <rect x="10" y="10" width="6" height="6" fill="#0F172A"/>
+                  <rect x="38" y="4" width="18" height="18" stroke="#0F172A" stroke-width="4"/>
+                  <rect x="44" y="10" width="6" height="6" fill="#0F172A"/>
+                  <rect x="4" y="38" width="18" height="18" stroke="#0F172A" stroke-width="4"/>
+                  <rect x="10" y="44" width="6" height="6" fill="#0F172A"/>
+                  <rect x="27" y="6" width="6" height="6" fill="#15803D"/>
+                  <rect x="27" y="18" width="6" height="12" fill="#0F172A"/>
+                  <rect x="6" y="27" width="14" height="6" fill="#0F172A"/>
+                  <rect x="26" y="36" width="10" height="6" fill="#15803D"/>
+                  <rect x="42" y="28" width="14" height="6" fill="#0F172A"/>
+                  <rect x="38" y="42" width="8" height="14" fill="#0F172A"/>
+                  <rect x="50" y="46" width="6" height="10" fill="#15803D"/>
+                </svg>
+                <div>
+                  <div style="font-size:10px; font-weight:800; color:var(--ink-muted); text-transform:uppercase;">Folio Oficial</div>
+                  <div id="receipt-code" style="font-size:18px; font-weight:900; color:var(--green-forest); letter-spacing:0.04em;">ECO-2026-8492</div>
+                  <div style="font-size:10px; font-weight:700; color:var(--ink-black);">Pase Verificado</div>
+                </div>
               </div>
             </div>
 
@@ -2304,30 +2478,36 @@
                 <div class="summary-row"><span>Espacio Público:</span><strong id="rec-space">—</strong></div>
                 <div class="summary-row"><span>Categoría:</span><strong id="rec-category">—</strong></div>
                 <div class="summary-row"><span>Ubicación:</span><strong id="rec-address">—</strong></div>
-                <div class="summary-row"><span>Fecha de Visita:</span><strong id="rec-date">—</strong></div>
-                <div class="summary-row"><span>Horario:</span><strong id="rec-slot">—</strong></div>
-                <div class="summary-row"><span>Cantidad de Personas:</span><strong id="rec-guests">—</strong></div>
+                <div class="summary-row"><span>Fecha Programada:</span><strong id="rec-date">—</strong></div>
+                <div class="summary-row"><span>Bloque Horario:</span><strong id="rec-slot">—</strong></div>
+                <div class="summary-row"><span>Cantidad de Asistentes:</span><strong id="rec-guests">—</strong></div>
               </div>
 
               <div class="summary-card-box">
                 <h4>Resumen de Datos de la Persona</h4>
-                <div class="summary-row"><span>Titular de la Reserva:</span><strong id="rec-fullname">—</strong></div>
-                <div class="summary-row"><span>Documento (DNI/CE):</span><strong id="rec-dni">—</strong></div>
+                <div class="summary-row"><span>Vecino Titular:</span><strong id="rec-fullname">—</strong></div>
+                <div class="summary-row"><span>DNI:</span><strong id="rec-dni">—</strong></div>
                 <div class="summary-row"><span>Teléfono Celular:</span><strong id="rec-phone">—</strong></div>
                 <div class="summary-row"><span>Correo Electrónico:</span><strong id="rec-email">—</strong></div>
-                <div class="summary-row"><span>Actividad Declarada:</span><strong id="rec-notes">—</strong></div>
-                <div class="summary-row"><span>Emitido el:</span><strong id="rec-timestamp">—</strong></div>
+                <div class="summary-row"><span>Motivo / Actividad:</span><strong id="rec-notes">—</strong></div>
+                <div class="summary-row"><span>Fecha de Emisión:</span><strong id="rec-timestamp">—</strong></div>
               </div>
             </div>
 
-            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:20px; padding-top:16px; border-top:1px solid var(--border-light);">
-              <button type="button" class="btn-outline-dark" onclick="copyReceiptSummary()">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                Copiar Comprobante
-              </button>
+            <div class="no-print" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:20px; padding-top:16px; border-top:1px solid var(--border-light);">
               <div style="display:flex; flex-wrap:wrap; gap:10px;">
-                <button type="button" class="btn-outline-dark" onclick="startNewReservation()">Realizar otra reserva</button>
-                <button type="button" class="btn-primary-green" onclick="switchMainView('explorar')">Volver al Explorador</button>
+                <button type="button" class="btn-outline-dark" onclick="window.print()">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                  Descargar / Imprimir Comprobante
+                </button>
+                <button type="button" class="btn-outline-dark" onclick="copyReceiptSummary()">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  Copiar Datos
+                </button>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                <button type="button" class="btn-outline-dark" onclick="startNewReservation()">Hacer Otra Reserva</button>
+                <button type="button" class="btn-primary-green" onclick="switchMainView('explorar')">Volver a Explorar Espacios</button>
               </div>
             </div>
           </div>
@@ -2884,6 +3064,13 @@
       renderCatalog();
       setMinVisitDate();
       initReservationModule();
+      // Iniciar mostrando directamente la Pantalla de Reserva solicitada o permitir alternar
+      const urlHash = window.location.hash;
+      if (urlHash === '#explorar') {
+        switchMainView('explorar');
+      } else {
+        switchMainView('reservar');
+      }
     });
 
     function setMinVisitDate() {
@@ -2898,15 +3085,28 @@
     // NAVEGACIÓN ENTRE VISTAS PRINCIPALES (EXPLORADOR VS RESERVA POR SECCIONES)
     // -----------------------------------------------------------------------
     function switchMainView(viewName, preselectSpaceId = null) {
-      document.getElementById('view-explorar').classList.toggle('active', viewName === 'explorar');
-      document.getElementById('view-reservar').classList.toggle('active', viewName === 'reservar');
+      const viewExplorar = document.getElementById('view-explorar');
+      const viewReservar = document.getElementById('view-reservar');
+      const btnExplorar = document.getElementById('menu-btn-explorar');
+      const btnReservar = document.getElementById('menu-btn-reservar');
 
-      document.getElementById('menu-btn-explorar').classList.toggle('active', viewName === 'explorar');
-      document.getElementById('menu-btn-reservar').classList.toggle('active', viewName === 'reservar');
+      if (viewExplorar) {
+        viewExplorar.classList.toggle('active', viewName === 'explorar');
+        viewExplorar.style.display = viewName === 'explorar' ? 'block' : 'none';
+      }
+      if (viewReservar) {
+        viewReservar.classList.toggle('active', viewName === 'reservar');
+        viewReservar.style.display = viewName === 'reservar' ? 'block' : 'none';
+      }
+
+      if (btnExplorar) btnExplorar.classList.toggle('active', viewName === 'explorar');
+      if (btnReservar) btnReservar.classList.toggle('active', viewName === 'reservar');
 
       if (viewName === 'reservar') {
-        document.getElementById('reservation-form-card').style.display = 'block';
-        document.getElementById('confirmation-receipt-card').classList.remove('visible');
+        const workspace = document.getElementById('reservation-workspace');
+        const receipt = document.getElementById('confirmation-receipt-card');
+        if (workspace) workspace.style.display = 'grid';
+        if (receipt) receipt.classList.remove('visible');
         if (preselectSpaceId) {
           const selectEl = document.getElementById('res-space-select');
           if (selectEl) {
@@ -2914,6 +3114,7 @@
             onResSpaceChange();
           }
         }
+        updateLiveSidebar();
         goToResStep(1);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2925,6 +3126,13 @@
     let currentResStep = 1;
     let speechRecognitionInstance = null;
     let isRecordingVoice = false;
+    let demoVoiceIndex = 0;
+
+    const DEMO_VOICE_SAMPLES = [
+      'Me llamo María Fernanda López Quispe, DNI 45892310, teléfono 987654321, correo maria.lopez@correo.pe, quiero reservar Parque El Olivar para mañana en la mañana con 4 personas para caminata matutina',
+      'A nombre de Carlos Alberto Mendoza Ruiz, DNI 71204589, teléfono 945123876, correo carlos.mendoza@vecinos.pe, reservar Complejo Deportivo Municipal Miraflores para pasado mañana en la tarde con 10 personas para entrenamiento familiar de fútbol',
+      'Soy Lucía Elena Paredes Torres, DNI 40981234, teléfono 912345678, correo lucia.paredes@correo.pe, quiero reservar Ciclovía Av. Arequipa para mañana en la mañana con 3 personas para paseo en bicicleta'
+    ];
 
     function initReservationModule() {
       const selectEl = document.getElementById('res-space-select');
@@ -2939,6 +3147,25 @@
       resDateEl.min = today;
       resDateEl.value = today;
       onResSpaceChange();
+      updateLiveSidebar();
+    }
+
+    function updateLiveSidebar() {
+      const selectEl = document.getElementById('res-space-select');
+      if (!selectEl) return;
+      const space = SPACES.find(s => s.id === selectEl.value);
+      const dateVal = document.getElementById('res-date-input').value || 'Por definir';
+      const slotVal = document.getElementById('res-slot-select').value;
+      const guestsVal = document.getElementById('res-guests-input').value;
+      const fullName = document.getElementById('res-fullname').value.trim();
+      const dni = document.getElementById('res-dni').value.trim();
+      const phone = document.getElementById('res-phone').value.trim();
+
+      document.getElementById('sb-space').textContent = space ? `${space.name} (${space.district})` : '—';
+      document.getElementById('sb-datetime').textContent = `${dateVal} · ${slotVal}`;
+      document.getElementById('sb-guests').textContent = guestsVal ? `${guestsVal} persona(s)` : 'Por definir';
+      document.getElementById('sb-fullname').textContent = fullName || 'Pendiente de ingreso';
+      document.getElementById('sb-contact').textContent = (dni || phone) ? `DNI: ${dni || '—'} | Tel: ${phone || '—'}` : '—';
     }
 
     function onResSpaceChange() {
@@ -2951,12 +3178,13 @@
       if (!space || !alertBox) return;
 
       if (space.statusType === 'maint' && dateVal === today) {
-        alertBox.innerHTML = `<div class="alert-box alert-red">⚠️ <strong>Prevención de errores:</strong> "${space.name}" se encuentra en mantenimiento hoy. Por favor elige una fecha futura (mañana o posterior) para reservar.</div>`;
+        alertBox.innerHTML = `<div class="alert-box alert-red">⚠️ <strong>Prevención de errores:</strong> "${space.name}" se encuentra en mantenimiento hoy. Elige una fecha futura (mañana o posterior) o selecciona otro espacio operativo como <em>Complejo Deportivo Municipal Miraflores</em>.</div>`;
       } else if (space.statusType === 'high') {
         alertBox.innerHTML = `<div class="alert-box alert-amber">⚠️ <strong>Alta demanda:</strong> "${space.name}" presenta aforo alto. Te recomendamos confirmar tu turno horario con anticipación.</div>`;
       } else {
         alertBox.innerHTML = `<div class="alert-box alert-green">✓ <strong>Espacio disponible:</strong> "${space.name}" (${space.hours}) acepta reservas para la fecha seleccionada.</div>`;
       }
+      updateLiveSidebar();
     }
 
     function goToResStep(stepNum) {
@@ -3010,23 +3238,23 @@
         const alert2 = document.getElementById('res-step2-alert');
 
         if (fullName.length < 4) {
-          alert2.innerHTML = `<div class="alert-box alert-amber">⚠️ Ingresa tu nombre completo y apellidos (ejemplo: María Fernanda Quispe Rojas).</div>`;
+          alert2.innerHTML = `<div class="alert-box alert-amber">⚠️ Ingresa tu nombre completo y apellidos (ejemplo: María Fernanda López Quispe).</div>`;
           document.getElementById('res-fullname').focus();
           return;
         }
-        if (!/^\d{8,12}$/.test(dni)) {
-          alert2.innerHTML = `<div class="alert-box alert-amber">⚠️ El DNI o CE debe contener entre 8 y 12 dígitos numéricos (ejemplo: 72489103).</div>`;
+        if (!/^\d{8}$/.test(dni)) {
+          alert2.innerHTML = `<div class="alert-box alert-amber">⚠️ El DNI debe contener exactamente 8 dígitos numéricos (ejemplo: 45892310).</div>`;
           document.getElementById('res-dni').focus();
           return;
         }
-        if (phone.replace(/\s+/g, '').length < 7) {
-          alert2.innerHTML = `<div class="alert-box alert-amber">⚠️ Ingresa un número de teléfono válido (ejemplo: 987 654 321).</div>`;
-          document.getElementById('res-phone').focus();
+        if (!email.includes('@') || !email.includes('.')) {
+          alert2.innerHTML = `<div class="alert-box alert-amber">⚠️ Ingresa un correo electrónico válido (ejemplo: maria.lopez@correo.pe).</div>`;
+          document.getElementById('res-email').focus();
           return;
         }
-        if (!email.includes('@') || !email.includes('.')) {
-          alert2.innerHTML = `<div class="alert-box alert-amber">⚠️ Ingresa un correo electrónico válido (ejemplo: maria.quispe@correo.pe).</div>`;
-          document.getElementById('res-email').focus();
+        if (phone.replace(/\s+/g, '').length < 9) {
+          alert2.innerHTML = `<div class="alert-box alert-amber">⚠️ Ingresa un número celular válido de 9 dígitos (ejemplo: 987 654 321).</div>`;
+          document.getElementById('res-phone').focus();
           return;
         }
         alert2.innerHTML = '';
@@ -3085,7 +3313,7 @@
       document.getElementById('rec-notes').textContent = notes;
       document.getElementById('rec-timestamp').textContent = nowStr;
 
-      document.getElementById('reservation-form-card').style.display = 'none';
+      document.getElementById('reservation-workspace').style.display = 'none';
       document.getElementById('confirmation-receipt-card').classList.add('visible');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       showToast(`¡Reserva ${code} confirmada para ${space.name}!`);
@@ -3093,8 +3321,9 @@
 
     function startNewReservation() {
       document.getElementById('confirmation-receipt-card').classList.remove('visible');
-      document.getElementById('reservation-form-card').style.display = 'block';
+      document.getElementById('reservation-workspace').style.display = 'grid';
       document.querySelectorAll('.res-input').forEach(el => el.classList.remove('voice-filled'));
+      updateLiveSidebar();
       goToResStep(1);
     }
 
@@ -3173,8 +3402,9 @@
     }
 
     function simulateVoiceDictation() {
-      const sampleSpeech = 'Soy María Fernanda Quispe, DNI 72489103, teléfono 987654321, correo maria.quispe@correo.pe, quiero reservar Parque El Olivar para mañana en la mañana con 4 personas para caminata tranquila';
-      document.getElementById('voice-transcript-box').innerHTML = `<strong>🎙️ Dictado simulado procesado:</strong> "${sampleSpeech}"`;
+      const sampleSpeech = DEMO_VOICE_SAMPLES[demoVoiceIndex % DEMO_VOICE_SAMPLES.length];
+      demoVoiceIndex++;
+      document.getElementById('voice-transcript-box').innerHTML = `<strong>🎙️ Dictado de demostración procesado:</strong> "${sampleSpeech}"`;
       applyVoiceTranscriptToForm(sampleSpeech);
     }
 
@@ -3202,7 +3432,7 @@
         detectedCount++;
       }
 
-      // 2. Detectar Fecha ("mañana", "pasado mañana" o fecha ISO)
+      // 2. Detectar Fecha ("mañana", "pasado mañana", "hoy" o día específico)
       const dateInput = document.getElementById('res-date-input');
       if (text.includes('pasado mañana')) {
         const d = new Date();
@@ -3218,6 +3448,12 @@
         dateInput.classList.add('voice-filled');
         onResSpaceChange();
         detectedCount++;
+      } else if (text.includes('hoy')) {
+        const d = new Date();
+        dateInput.value = d.toISOString().split('T')[0];
+        dateInput.classList.add('voice-filled');
+        onResSpaceChange();
+        detectedCount++;
       }
 
       // 3. Detectar Turno Horario
@@ -3227,7 +3463,7 @@
         slotSelect.classList.add('voice-filled');
         detectedCount++;
       } else if (text.includes('noche') || text.includes('vespertino')) {
-        slotSelect.value = '05:30 PM - 07:30 PM';
+        slotSelect.value = '06:00 PM - 08:00 PM';
         slotSelect.classList.add('voice-filled');
         detectedCount++;
       } else if (text.includes('en la mañana') || text.includes('temprano')) {
@@ -3245,8 +3481,8 @@
         detectedCount++;
       }
 
-      // 5. Detectar Nombre ("soy ..." o "me llamo ...")
-      const nameMatch = rawText.match(/(?:soy|me llamo|mi nombre es)\s+([A-ZÁÉÍÓÚÑa-záéíóúñ\s]{4,40}?)(?:,|\.|dni|teléfono|celular|quiero|para|$)/i);
+      // 5. Detectar Nombre ("soy ...", "me llamo ..." o "a nombre de ...")
+      const nameMatch = rawText.match(/(?:soy|me llamo|mi nombre es|a nombre de)\s+([A-ZÁÉÍÓÚÑa-záéíóúñ\s]{4,45}?)(?:,|\.|dni|teléfono|celular|correo|quiero|para|$)/i);
       if (nameMatch && nameMatch[1]) {
         const nInput = document.getElementById('res-fullname');
         nInput.value = nameMatch[1].trim();
@@ -3255,7 +3491,7 @@
       }
 
       // 6. Detectar DNI (8 dígitos)
-      const dniMatch = rawText.replace(/\s+/g, '').match(/(?:dni|documento)(\d{8,12})/i) || rawText.match(/\b(\d{8})\b/);
+      const dniMatch = rawText.replace(/\s+/g, '').match(/(?:dni|documento)(\d{8})/i) || rawText.match(/\b(\d{8})\b/);
       if (dniMatch && dniMatch[1]) {
         const dInput = document.getElementById('res-dni');
         dInput.value = dniMatch[1];
@@ -3282,13 +3518,14 @@
       }
 
       // 9. Detectar Actividad
-      const actMatch = rawText.match(/para\s+(caminata[^,.]*|partido[^,.]*|correr[^,.]*|bicicleta[^,.]*|leer[^,.]*)/i);
+      const actMatch = rawText.match(/para\s+(caminata[^,.]*|entrenamiento[^,.]*|paseo[^,.]*|partido[^,.]*|correr[^,.]*|bicicleta[^,.]*|leer[^,.]*)/i);
       if (actMatch && actMatch[1]) {
         const notesInput = document.getElementById('res-notes');
         notesInput.value = actMatch[1].trim();
         notesInput.classList.add('voice-filled');
       }
 
+      updateLiveSidebar();
       showToast(`Se autocompletaron ${detectedCount} campos mediante voz. Revisa las secciones 1, 2 y 3.`);
     }
 
@@ -3534,7 +3771,7 @@
 
             <div class="card-footer">
               <button class="btn-card-secondary" onclick="openSpaceModal('${space.id}', 'durante')">Aforo y Reglas</button>
-              <button class="btn-card-primary" onclick="switchMainView('reservar', '${space.id}')">Reservar ahora</button>
+              <button class="btn-card-primary" onclick="switchMainView('reservar', '${space.id}')">Reservar este espacio</button>
             </div>
           </article>
         `;
